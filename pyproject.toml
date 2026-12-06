@@ -2,13 +2,15 @@
 name = "northwind-desk"
 version = "0.1.0"
 requires-python = ">=3.12"
+dependencies = ["northwind-common"]
 
 [dependency-groups]
-dev = ["mypy", "pytest", "ruff"]
+dev = ["httpx2", "mypy", "pytest", "pytest-cov", "ruff"]
 
 [tool.ruff]
 target-version = "py312"
 line-length = 100
+src = ["scripts", "services/*/src"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "ERA"]
@@ -17,7 +19,15 @@ select = ["E", "F", "I", "UP", "B", "ERA"]
 python_version = "3.12"
 strict = true
 mypy_path = "scripts"
+plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
 pythonpath = ["scripts"]
-testpaths = ["tests"]
+testpaths = ["tests", "services"]
+addopts = "--import-mode=importlib"
+
+[tool.uv.sources]
+northwind-common = { workspace = true }
+
+[tool.uv.workspace]
+members = ["services/common"]
