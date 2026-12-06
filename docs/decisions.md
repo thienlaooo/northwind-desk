@@ -75,7 +75,7 @@
 ## 2026-12-06 · Services on localhost with distinct ports (differs from spec)
 - **Decision:** inside a trial the CLI reaches services at `http://localhost:<port>` with one port per service (exchange 8001, mail 8002, chat 8003), set through `NW_*_URL` on `main`.
 - **Reason:** with any restricted network policy, Harbor's Docker backend moves `main` and the sidecars into one network namespace; service names stop resolving and only `localhost` works (measured, `docs/harbor-notes.md`).
-- **Alternatives:** service names (`http://exchange:8000`, as the spec says) work only when every phase is `public`, which would give the agent internet access. Modal behaviour is unverified and is re-checked in M6.2.
+- **Alternatives:** service names (`http://exchange:8000`, as the spec says) work when every phase is `public` (gives the agent internet), or under `allowlist` with the service names allowed and explicit sidecar `networks` (every call goes through Harbor's egress proxy, and the verifier could not use `no-network`). `localhost` relies only on the always-allowed local traffic rule. Modal behaviour is unverified and is re-checked in M6.2.
 
 ## 2026-12-06 · Network policy per phase
 - **Decision:** `[environment] network_mode = "public"` (setup and agent install), `[agent] network_mode = "allowlist"` with only the model API host, `[verifier] network_mode = "no-network"`.

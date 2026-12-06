@@ -67,12 +67,14 @@ Consequences, measured with the probe ([Experiments](#experiments)):
 | all phases `public` | yes | no | yes | yes |
 | `no-network`, sidecar default networking | **no** | **yes** | no | no |
 | `no-network`, sidecar with explicit `networks` | no | no | no | no |
+| `allowlist = ["echo"]`, sidecar with explicit `networks` | **yes** (through the proxy) | no | n/a | no |
 | env `public`, agent `allowlist`, verifier `no-network`: agent phase | no | **yes** | **yes** | **no** |
 | same: verifier phase | no | **yes** | no | no |
 
 - Under a restricted policy, sidecars share one network namespace, so **each service needs its own port** and is reached at `http://localhost:<port>`.
 - Local traffic is always allowed (`fib daddr type local accept`), so the allowlist only governs the internet.
-- `allowlist` needs the kernel's `CONFIG_NFT_FIB_INET`. OrbStack's kernel (`7.0.14-orbstack`) has it. The first run of the day can fail with "allowlist is not supported" while Harbor's kernel probe pulls `alpine:3.23.4`; it passed once the image was present.
+- Service names can also work under `allowlist`: if the sidecar declares explicit `networks` and its name is in `allowed_hosts`, the egress proxy lets the connection through (measured). We use `localhost` instead; see `docs/decisions.md`.
+- `allowlist` needs the kernel's `CONFIG_NFT_FIB_INET`. OrbStack's kernel (`7.0.14-orbstack`) has it. The first probe run failed with "network_mode='allowlist' is not supported by EnvironmentType.DOCKER", probably because Harbor's kernel check ran while `alpine:3.23.4` was still being pulled. The same task passed on a rerun once the image was present.
 - Modal enforces policy on the outer sandbox and keeps "internal connectivity" ([tasks/network-policies](https://docs.harborframework.com/tasks/network-policies.md)). **Not yet verified** whether `localhost` or service names work there (M6.2).
 
 ## Verifier
