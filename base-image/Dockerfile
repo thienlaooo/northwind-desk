@@ -19,7 +19,11 @@ RUN apt-get update \
     && chown agent:agent /workspace
 COPY --from=build /opt/northwind-cli /opt/northwind-cli
 COPY --from=build --chmod=700 /opt/verifier /opt/verifier
-RUN ln -s /opt/northwind-cli/bin/trade /usr/local/bin/trade
+RUN ln -s /opt/northwind-cli/bin/trade /usr/local/bin/trade \
+    && ln -s /opt/northwind-cli/bin/mail /usr/local/bin/mail \
+    && ln -s /opt/northwind-cli/bin/chat /usr/local/bin/chat
 ENV NW_EXCHANGE_URL=http://localhost:8001 \
+    NW_MAIL_URL=http://localhost:8002 \
+    NW_CHAT_URL=http://localhost:8003 \
     PYTHONUNBUFFERED=1
 WORKDIR /workspace

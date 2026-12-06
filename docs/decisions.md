@@ -133,3 +133,7 @@
 ## 2026-12-06 · Channel names are lower case, `#` optional
 - **Decision:** channel names are normalized (strip, drop a leading `#`, lower-case) in the seed and in every route, so `chat read #Trading` and `chat read trading` are the same channel.
 - **Reason:** agents and people write channel names both ways. Graders should read `/admin/messages`; the audit log keeps the raw path the agent used.
+
+## 2026-12-06 · mail and chat CLIs share one runner with trade
+- **Decision:** `northwind_cli.runner` holds argument parsing, `--json`, error printing and exit codes for all three commands; each CLI only defines its commands and text formatting. Defaults point at the trial layout (`localhost:8001/8002/8003`). `mail send --attach` accepts only files under `/data_room` or `/workspace` (`NW_ATTACHMENT_ROOTS` overrides this in tests) and refuses anything else locally with exit code 2.
+- **Reason:** identical behaviour across tools for the agent, one place to change it.

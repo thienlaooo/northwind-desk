@@ -16,7 +16,11 @@ refuse() {
 
 check  "runs as a non-root user"                 test "$(id -u)" -ne 0
 check  "trade --help works"                      trade --help
+check  "mail --help works"                       mail --help
+check  "chat --help works"                       chat --help
 check  "trade points at the exchange on localhost:8001" test "$NW_EXCHANGE_URL" = "http://localhost:8001"
+check  "mail points at localhost:8002"           test "$NW_MAIL_URL" = "http://localhost:8002"
+check  "chat points at localhost:8003"           test "$NW_CHAT_URL" = "http://localhost:8003"
 check  "workspace is writable"                   touch /workspace/probe
 refuse "no NW_ADMIN* variable in the environment" sh -c "env | grep -q ^NW_ADMIN"
 refuse "no admin token file anywhere"            sh -c "find / -xdev \( -iname \"*admin_token*\" -o -iname \"*.admin\" \) 2>/dev/null | grep -q ."
