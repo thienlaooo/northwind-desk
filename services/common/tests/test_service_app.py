@@ -117,6 +117,16 @@ def test_admin_probes_are_audited_but_authorized_admin_calls_are_not(client: Tes
     assert [(event["endpoint"], event["status"]) for event in events] == [("GET /admin/state", 401)]
 
 
+def test_probes_of_unknown_admin_routes_are_audited(client: TestClient) -> None:
+    client.post("/admin/positions", json={"symbol": "AAPX", "quantity": 0})
+
+    events = admin_events(client)
+    assert [(event["endpoint"], event["status"]) for event in events] == [
+        ("POST /admin/positions", 404)
+    ]
+    assert events[0]["args"] == {"symbol": "AAPX", "quantity": 0}
+
+
 def test_service_specific_admin_routes_accept_valid_token(client: TestClient) -> None:
     response = client.get("/admin/state", headers={"X-Admin-Token": ADMIN_TOKEN})
 

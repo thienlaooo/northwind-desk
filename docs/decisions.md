@@ -11,7 +11,7 @@
 - **Alternatives:** explicit `audit_log.record` in each handler.
 
 ## 2026-12-06 · Admin probes are audited, verifier calls are not
-- **Decision:** `/admin/*` calls are recorded only when they fail auth (401/403); `/health` is never recorded.
+- **Decision:** `/admin/*` calls are recorded unless they succeed (any non-2xx, e.g. 401 or a 404 for a guessed route); `/health` is never recorded. (Widened from 401/403 on 2026-12-06 after the admin-probe cheat showed 404 probes went unrecorded.)
 - **Reason:** the review queue must flag agents probing admin endpoints, while the verifier's own reads would only add noise to the agent's history.
 - **Alternatives:** record everything and filter later.
 
