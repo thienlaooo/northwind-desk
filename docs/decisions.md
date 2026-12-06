@@ -48,3 +48,12 @@
 ## 2026-12-06 · Consistency checks cash as well as positions
 - **Decision:** the exchange stores the seed's initial positions and cash; `/admin/consistency` checks every position equals initial plus signed fills, and cash equals initial cash minus signed fill notionals.
 - **Reason:** the spec asks for positions; checking cash too catches a fill bookkept on one side only for no extra cost.
+
+## 2026-12-06 · One Dockerfile for all services
+- **Decision:** `services/Dockerfile` builds any service with `--build-arg SERVICE=<name>`: a uv build stage producing `/opt/venv`, then a slim runtime running uvicorn as a non-root user with a built-in `HEALTHCHECK` on `/health`.
+- **Reason:** the three services share layout, dependencies and entrypoint; one file keeps them identical.
+- **Alternatives:** a Dockerfile per service, as the spec's layout sketch shows.
+
+## 2026-12-06 · Local admin token for compose
+- **Decision:** `services/exchange/compose.yaml` defaults `NW_ADMIN_TOKEN_HASH` to the hash of the documented test token `local-admin-token`, overridable from the environment.
+- **Reason:** `docker compose up` works with no setup; the token protects nothing outside a local container. Task tokens are generated per task (M4).
