@@ -13,6 +13,7 @@ members = [
     "northwind-desk",
     "northwind-exchange",
     "northwind-grader",
+    "northwind-mail",
 ]
 
 [[package]]
@@ -523,6 +524,7 @@ dependencies = [
     { name = "northwind-common" },
     { name = "northwind-exchange" },
     { name = "northwind-grader" },
+    { name = "northwind-mail" },
 ]
 
 [package.dev-dependencies]
@@ -540,6 +542,7 @@ requires-dist = [
     { name = "northwind-common", editable = "services/common" },
     { name = "northwind-exchange", editable = "services/exchange" },
     { name = "northwind-grader", editable = "grader_lib" },
+    { name = "northwind-mail", editable = "services/mail" },
 ]
 
 [package.metadata.requires-dev]
@@ -576,6 +579,21 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [{ name = "pytest", specifier = ">=8" }]
+
+[[package]]
+name = "northwind-mail"
+version = "0.1.0"
+source = { editable = "services/mail" }
+dependencies = [
+    { name = "northwind-common" },
+    { name = "uvicorn" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "northwind-common", editable = "services/common" },
+    { name = "uvicorn", specifier = ">=0.30" },
+]
 
 [[package]]
 name = "opentelemetry-api"
