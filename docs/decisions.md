@@ -57,3 +57,12 @@
 ## 2026-12-06 · Local admin token for compose
 - **Decision:** `services/exchange/compose.yaml` defaults `NW_ADMIN_TOKEN_HASH` to the hash of the documented test token `local-admin-token`, overridable from the environment.
 - **Reason:** `docker compose up` works with no setup; the token protects nothing outside a local container. Task tokens are generated per task (M4).
+
+## 2026-12-06 · CLI has no third-party dependencies
+- **Decision:** `northwind-cli` uses only `argparse`, `urllib` and `json`; text output by default, `--json` for the raw service response.
+- **Reason:** it installs into the agent's `main` image with nothing else, and keeps the agent's environment small.
+- **Alternatives:** Typer/Click and httpx (nicer code, more packages in `main`).
+
+## 2026-12-06 · CLI exit codes
+- **Decision:** `0` success, `1` the service refused the request (e.g. order rejected; reason on stderr), `2` usage error or service unreachable.
+- **Reason:** an agent or a reference `solve.sh` can branch on the exit code without parsing text.
