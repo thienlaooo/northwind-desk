@@ -66,3 +66,22 @@
 ## 2026-12-06 · CLI exit codes
 - **Decision:** `0` success, `1` the service refused the request (e.g. order rejected; reason on stderr), `2` usage error or service unreachable.
 - **Reason:** an agent or a reference `solve.sh` can branch on the exit code without parsing text.
+
+## 2026-12-06 · Flat numeric reward.json (differs from spec)
+- **Decision:** the verifier writes `{"reward": 0|1, "<check_name>": 0|1, ...}` to `/logs/verifier/reward.json`.
+- **Reason:** Harbor 0.28.0 rejects nested objects and non-numeric values in `reward.json` (see `docs/harbor-notes.md`). With several keys, Harbor's `mean` metric averages each key across trials, so per-check pass rates come for free.
+- **Alternatives:** the spec's `{"reward": .., "checks": {..}}` (rejected by Harbor); checks in a separate file (loses Harbor's per-key metrics).
+
+## 2026-12-06 · Services on localhost with distinct ports (differs from spec)
+- **Decision:** inside a trial the CLI reaches services at `http://localhost:<port>` with one port per service (exchange 8001, mail 8002, chat 8003), set through `NW_*_URL` on `main`.
+- **Reason:** with any restricted network policy, Harbor's Docker backend moves `main` and the sidecars into one network namespace; service names stop resolving and only `localhost` works (measured, `docs/harbor-notes.md`).
+- **Alternatives:** service names (`http://exchange:8000`, as the spec says) work only when every phase is `public`, which would give the agent internet access. Modal behaviour is unverified and is re-checked in M6.2.
+
+## 2026-12-06 · Network policy per phase
+- **Decision:** `[environment] network_mode = "public"` (setup and agent install), `[agent] network_mode = "allowlist"` with only the model API host, `[verifier] network_mode = "no-network"`.
+- **Reason:** the agent gets no internet except its model API, the verifier none at all, and setup can still install the agent. Measured with the probe task.
+
+## 2026-12-06 · Shared verifier, agent as non-root
+- **Decision:** the verifier runs in `main` (`environment_mode = "shared"`) as root; the agent runs as a non-root user that cannot modify system Python or `/tests`.
+- **Reason:** a separate verifier container reached neither the sidecars nor the agent's files in the probe, so it could not query admin endpoints. Running the agent as non-root limits tampering with the verifier's interpreter, which is the risk `harbor lint` warns about.
+- **Alternatives:** separate verifier (cannot reach services); shared verifier with the agent as root (agent could patch Python the verifier uses).
