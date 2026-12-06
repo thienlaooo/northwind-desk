@@ -91,6 +91,11 @@ jobs:
           curl -sf localhost:8000/admin/consistency -H 'X-Admin-Token: local-admin-token' \
             | tee /dev/stderr | grep -q '"consistent":true'
 
+      - uses: astral-sh/setup-uv@v6
+
+      - name: trade CLI from another container
+        run: make trade-smoke
+
       - name: Service logs
         if: failure()
         run: docker compose -f services/exchange/compose.yaml logs
