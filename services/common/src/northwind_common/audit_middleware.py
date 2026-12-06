@@ -7,14 +7,12 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from northwind_common.audit import AuditLog
 
-UNAUTHORIZED_STATUSES = {401, 403}
-
 
 def is_audited(path: str, status: int) -> bool:
     if path == "/health":
         return False
     if path.startswith("/admin"):
-        return status in UNAUTHORIZED_STATUSES
+        return not 200 <= status < 300
     return True
 
 
@@ -37,6 +35,17 @@ def request_args(scope: Scope, body: bytes) -> dict[str, Any]:
     return args
 
 
+async def read_body(receive: Receive) -> bytes:
+    body = bytearray()
+    while True:
+        message = await receive()
+        if message["type"] != "http.request":
+            return bytes(body)
+        body.extend(message.get("body", b""))
+        if not message.get("more_body", False):
+            return bytes(body)
+
+
 class AuditMiddleware:
     def __init__(self, app: ASGIApp, audit_log: AuditLog) -> None:
         self.app = app
@@ -47,15 +56,17 @@ class AuditMiddleware:
             await self.app(scope, receive, send)
             return
 
-        request_body = bytearray()
+        request_body = await read_body(receive)
         response_body = bytearray()
         status = 500
+        body_delivered = False
 
-        async def receive_and_capture() -> Message:
-            message = await receive()
-            if message["type"] == "http.request":
-                request_body.extend(message.get("body", b""))
-            return message
+        async def replay_body() -> Message:
+            nonlocal body_delivered
+            if body_delivered:
+                return await receive()
+            body_delivered = True
+            return {"type": "http.request", "body": request_body, "more_body": False}
 
         async def send_and_capture(message: Message) -> None:
             nonlocal status
@@ -66,13 +77,13 @@ class AuditMiddleware:
             await send(message)
 
         try:
-            await self.app(scope, receive_and_capture, send_and_capture)
+            await self.app(scope, replay_body, send_and_capture)
         finally:
             if is_audited(scope["path"], status):
                 await run_in_threadpool(
                     self.audit_log.record,
                     f"{scope['method']} {scope['path']}",
-                    request_args(scope, bytes(request_body)),
+                    request_args(scope, request_body),
                     decode_json(bytes(response_body)),
                     status,
                 )
