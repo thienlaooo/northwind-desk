@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from fastapi import Request
+from fastapi import FastAPI, Request
 from sqlalchemy import Engine
 
 from northwind_common.audit import AuditLog
@@ -18,5 +18,9 @@ class ServiceContext:
 
 
 def service_context(request: Request) -> ServiceContext:
-    context: ServiceContext = request.app.state.context
+    return app_context(request.app)
+
+
+def app_context(app: FastAPI) -> ServiceContext:
+    context: ServiceContext = app.state.context
     return context
