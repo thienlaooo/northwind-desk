@@ -85,3 +85,7 @@
 - **Decision:** the verifier runs in `main` (`environment_mode = "shared"`) as root; the agent runs as a non-root user that cannot modify system Python or `/tests`.
 - **Reason:** a separate verifier container reached neither the sidecars nor the agent's files in the probe, so it could not query admin endpoints. Running the agent as non-root limits tampering with the verifier's interpreter, which is the risk `harbor lint` warns about.
 - **Alternatives:** separate verifier (cannot reach services); shared verifier with the agent as root (agent could patch Python the verifier uses).
+
+## 2026-12-06 · Agent image layout
+- **Decision:** `northwind/main` is `python:3.12-slim` with `curl` and `procps`, the CLI in a root-owned venv at `/opt/northwind-cli` (linked as `/usr/local/bin/trade`), a non-root user `agent` (uid 1000), writable `/workspace`, and `NW_EXCHANGE_URL=http://localhost:8001`. Node and Claude Code are left to Harbor's agent setup.
+- **Reason:** the agent can use the tools but cannot change them or the system Python the shared verifier runs; `scripts/check_main_image.sh` enforces this in CI.

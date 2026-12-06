@@ -80,6 +80,9 @@ jobs:
       - name: Build images
         run: make images
 
+      - name: Agent image has no secrets and is not root
+        run: make main-check
+
       - name: Start exchange
         run: make exchange-up
 
