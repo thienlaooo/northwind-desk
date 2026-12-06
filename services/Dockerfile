@@ -16,9 +16,10 @@ COPY --from=build /opt/venv /opt/venv
 ENV PATH=/opt/venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     NW_SERVICE_MODULE=northwind_${SERVICE}.app \
-    NW_DATABASE_URL=sqlite:////var/lib/northwind/state.db
+    NW_DATABASE_URL=sqlite:////var/lib/northwind/state.db \
+    NW_PORT=8000
 USER northwind
 EXPOSE 8000
 HEALTHCHECK --interval=2s --timeout=2s --start-period=5s --retries=15 \
-    CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
-CMD ["sh", "-c", "exec uvicorn \"$NW_SERVICE_MODULE:create_app\" --factory --host 0.0.0.0 --port 8000"]
+    CMD ["sh", "-c", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:$NW_PORT/health', timeout=2)\""]
+CMD ["sh", "-c", "exec uvicorn \"$NW_SERVICE_MODULE:create_app\" --factory --host 0.0.0.0 --port \"$NW_PORT\""]
