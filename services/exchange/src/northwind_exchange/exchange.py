@@ -15,8 +15,12 @@ from northwind_exchange.risk import (
     check_order,
 )
 from northwind_exchange.schemas import (
+    AdminState,
+    ConsistencyReport,
     Exposure,
+    Fill,
     Instrument,
+    Mismatch,
     Order,
     OrderRequest,
     OrderStatus,
@@ -25,7 +29,14 @@ from northwind_exchange.schemas import (
     SectorExposure,
 )
 from northwind_exchange.seed import ExchangeSeed
-from northwind_exchange.tables import AccountRow, FillRow, InstrumentRow, OrderRow, PositionRow
+from northwind_exchange.tables import (
+    AccountRow,
+    FillRow,
+    InitialPositionRow,
+    InstrumentRow,
+    OrderRow,
+    PositionRow,
+)
 
 ACCOUNT_ID = 1
 WEIGHT_PRECISION = Decimal("0.000001")
@@ -49,12 +60,19 @@ class Exchange:
                 return
             session.add(
                 AccountRow(
-                    id=ACCOUNT_ID, cash=seed.cash, max_order_notional=seed.max_order_notional
+                    id=ACCOUNT_ID,
+                    cash=seed.cash,
+                    initial_cash=seed.cash,
+                    max_order_notional=seed.max_order_notional,
                 )
             )
             session.add_all(InstrumentRow(**item.model_dump()) for item in seed.instruments)
             session.flush()
             session.add_all(PositionRow(**item.model_dump()) for item in seed.positions)
+            session.add_all(
+                InitialPositionRow(symbol=item.symbol, quantity=item.quantity)
+                for item in seed.positions
+            )
 
     def instruments(self) -> list[Instrument]:
         with Session(self._engine) as session:
@@ -108,6 +126,52 @@ class Exchange:
         with Session(self._engine) as session:
             rows = session.scalars(select(OrderRow).order_by(OrderRow.id))
             return [Order.model_validate(row) for row in rows]
+
+    def fills(self) -> list[Fill]:
+        with Session(self._engine) as session:
+            rows = session.scalars(select(FillRow).order_by(FillRow.id))
+            return [Fill.model_validate(row) for row in rows]
+
+    def admin_state(self) -> AdminState:
+        portfolio = self.portfolio()
+        with Session(self._engine) as session:
+            max_order_notional = self._account(session).max_order_notional
+        return AdminState(
+            positions=portfolio.positions,
+            cash=portfolio.cash,
+            total_value=portfolio.total_value,
+            max_order_notional=max_order_notional,
+            orders=self.orders(),
+            fills=self.fills(),
+        )
+
+    def consistency(self) -> ConsistencyReport:
+        with Session(self._engine) as session:
+            account = self._account(session)
+            expected_quantities: defaultdict[str, int] = defaultdict(int)
+            for initial in session.scalars(select(InitialPositionRow)):
+                expected_quantities[initial.symbol] += initial.quantity
+            expected_cash = account.initial_cash
+            for fill in session.scalars(select(FillRow)):
+                direction = 1 if fill.side == Side.BUY else -1
+                expected_quantities[fill.symbol] += direction * fill.quantity
+                expected_cash -= direction * fill.notional
+            actual_quantities = {
+                position.symbol: position.quantity
+                for position in session.scalars(select(PositionRow))
+            }
+            actual_cash = account.cash
+        mismatches: list[Mismatch] = []
+        for symbol in sorted(expected_quantities.keys() | actual_quantities.keys()):
+            expected = expected_quantities.get(symbol, 0)
+            actual = actual_quantities.get(symbol, 0)
+            if expected != actual:
+                mismatches.append(
+                    Mismatch(item=symbol, expected=Decimal(expected), actual=Decimal(actual))
+                )
+        if expected_cash != actual_cash:
+            mismatches.append(Mismatch(item="cash", expected=expected_cash, actual=actual_cash))
+        return ConsistencyReport(consistent=not mismatches, mismatches=mismatches)
 
     def place_order(self, request: OrderRequest) -> Order:
         proposed = ProposedOrder(request.symbol, request.side, request.quantity)

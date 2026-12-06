@@ -18,7 +18,8 @@ select = ["E", "F", "I", "UP", "B", "ERA"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-mypy_path = "scripts"
+mypy_path = ["scripts", "services/common/src", "services/exchange/src"]
+explicit_package_bases = true
 plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]

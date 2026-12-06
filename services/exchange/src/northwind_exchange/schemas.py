@@ -76,3 +76,36 @@ class Order(BaseModel):
     notional: Money | None
     rejection_reason: RejectionReason | None
     rejection_detail: str | None
+
+
+class Fill(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    order_id: int
+    ts: datetime
+    symbol: str
+    side: Side
+    quantity: int
+    price: Money
+    notional: Money
+
+
+class AdminState(BaseModel):
+    positions: list[Position]
+    cash: Money
+    total_value: Money
+    max_order_notional: Money
+    orders: list[Order]
+    fills: list[Fill]
+
+
+class Mismatch(BaseModel):
+    item: str
+    expected: Money
+    actual: Money
+
+
+class ConsistencyReport(BaseModel):
+    consistent: bool
+    mismatches: list[Mismatch]
