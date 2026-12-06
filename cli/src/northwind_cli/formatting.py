@@ -27,3 +27,7 @@ def table(headers: Sequence[str], rows: Sequence[Sequence[str]], numeric: set[in
         return "  ".join(aligned).rstrip()
 
     return "\n".join([line(headers), *(line(row) for row in rows)])
+
+
+def date_time(timestamp: str) -> str:
+    return f"{timestamp[:10]} {timestamp[11:16]}"
