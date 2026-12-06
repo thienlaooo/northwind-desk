@@ -2,7 +2,7 @@
 name = "northwind-desk"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["northwind-cli", "northwind-common", "northwind-exchange"]
+dependencies = ["northwind-cli", "northwind-common", "northwind-exchange", "northwind-grader"]
 
 [dependency-groups]
 dev = ["httpx2", "mypy", "pytest", "pytest-cov", "ruff"]
@@ -18,16 +18,17 @@ select = ["E", "F", "I", "UP", "B", "ERA"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-mypy_path = ["scripts", "cli/src", "services/common/src", "services/exchange/src"]
+mypy_path = ["scripts", "cli/src", "grader_lib/src", "services/common/src", "services/exchange/src"]
 explicit_package_bases = true
 plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
 pythonpath = ["scripts"]
-testpaths = ["tests", "services", "cli"]
+testpaths = ["tests", "services", "cli", "grader_lib"]
 addopts = "--import-mode=importlib"
 
 [tool.uv.sources]
+northwind-grader = { workspace = true }
 northwind-cli = { workspace = true }
 northwind-common = { workspace = true }
 northwind-exchange = { workspace = true }
@@ -37,4 +38,5 @@ members = [
     "services/common",
     "services/exchange",
     "cli",
+    "grader_lib",
 ]
