@@ -6,7 +6,7 @@ version="${VERSION:-$(git describe --tags --always --dirty)}"
 
 services=("$@")
 if [ ${#services[@]} -eq 0 ]; then
-  services=(exchange main)
+  services=(exchange mail main)
 fi
 
 for service in "${services[@]}"; do

@@ -110,3 +110,17 @@
 - **Decision:** model runs use Claude Code with OpenRouter models (`-m openrouter/<id>`), starting with `deepseek/deepseek-v4.1-flash`. Task allowlists contain `api.anthropic.com` and `openrouter.ai`.
 - **Reason:** the owner has OpenRouter credits and wants low-cost runs for a pet project; one task definition then works with either provider.
 - **Alternatives:** Anthropic API only (higher cost per run); Harbor's model-agnostic `terminus-2` agent (the spec names Claude Code as the agent).
+
+## 2026-12-06 · Mail releases event-triggered messages by reading the exchange's audit log
+- **Decision:** a seed message can carry `release_on_event: {service, endpoint, status, occurrence}`. On every inbox read (agent or admin), the mail service asks `GET <service>/admin/events` for the n-th matching event and stores that event's own `ts` as the message's `received_at`. `release_after_seconds` messages appear once the simulated clock reaches start + seconds.
+- **Reason:** the release time equals the trigger's audit timestamp exactly, however late anyone looks, so the verifier can compare it with later exchange events on one clock. The exchange needs no knowledge of mail.
+- **Alternatives:** the exchange pushing a webhook to mail (couples the exchange to mail); mail polling in the background (timing depends on poll interval).
+- **Verifier note:** compare against exchange **audit event** timestamps, not order `ts`; the fill's audit event is recorded a few milliseconds after the order row.
+
+## 2026-12-06 · Peer token for service-to-service reads
+- **Decision:** services accept an optional second token (`NW_PEER_TOKEN_HASH`) on admin routes; mail holds the plaintext as `NW_PEER_TOKEN`. Successful peer calls, like admin calls, are not audited.
+- **Reason:** the verifier's admin token stays only in `tests/`; the agent cannot read another container's environment.
+- **Alternatives:** reusing the admin token in mail's environment (puts it outside `tests/`); mail reading the public `GET /orders` (would appear in the agent's audit history).
+
+## 2026-12-06 · Mail API shape
+- **Decision:** `POST /send` takes `to`/`cc` as one address or a list, and attachments as `{filename, content_base64}` (max 10, 2 MB each, plain file names only); the CLI (#14) reads files from `/data_room` or `/workspace` and uploads their content. Unreleased and unknown messages both return `404 message_not_found`. `/admin/inbox` (added beyond the spec) shows every seeded message with its release state and time.

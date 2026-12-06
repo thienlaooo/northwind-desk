@@ -9,5 +9,6 @@ class ServiceSettings(BaseSettings):
 
     start_time: AwareDatetime
     admin_token_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    peer_token_hash: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
     seed_dir: Path = Path("/seed")
     database_url: str = "sqlite:////tmp/northwind-state.db"

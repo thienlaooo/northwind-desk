@@ -20,8 +20,13 @@ def admin_token_matches(token: str | None, expected_hash: str) -> bool:
 
 
 def require_admin(request: Request, x_admin_token: Annotated[str | None, Header()] = None) -> None:
-    expected_hash = service_context(request).settings.admin_token_hash
-    if not admin_token_matches(x_admin_token, expected_hash):
+    settings = service_context(request).settings
+    accepted_hashes = [settings.admin_token_hash, settings.peer_token_hash]
+    if not any(
+        admin_token_matches(x_admin_token, expected)
+        for expected in accepted_hashes
+        if expected is not None
+    ):
         raise ServiceError(401, "unauthorized", "A valid X-Admin-Token header is required")
 
 
