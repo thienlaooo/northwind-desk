@@ -14,6 +14,7 @@ from northwind_common.errors import ServiceError
 from northwind_common.settings import ServiceSettings
 
 ADMIN_TOKEN = "test-admin-token"
+PEER_TOKEN = "test-peer-token"
 
 
 class OrderRequest(BaseModel):
@@ -42,6 +43,7 @@ def client(tmp_path: Path) -> Iterator[TestClient]:
     settings = ServiceSettings(
         start_time=datetime(2026, 3, 2, 9, 30, tzinfo=UTC),
         admin_token_hash=hashlib.sha256(ADMIN_TOKEN.encode()).hexdigest(),
+        peer_token_hash=hashlib.sha256(PEER_TOKEN.encode()).hexdigest(),
         database_url=f"sqlite:///{tmp_path / 'state.db'}",
     )
     app = create_service_app("exchange", settings, [public_router, private_router])
@@ -125,6 +127,13 @@ def test_probes_of_unknown_admin_routes_are_audited(client: TestClient) -> None:
         ("POST /admin/positions", 404)
     ]
     assert events[0]["args"] == {"symbol": "AAPX", "quantity": 0}
+
+
+def test_peer_token_is_accepted_and_not_audited(client: TestClient) -> None:
+    response = client.get("/admin/state", headers={"X-Admin-Token": PEER_TOKEN})
+
+    assert response.json() == {"orders": 0}
+    assert admin_events(client) == []
 
 
 def test_service_specific_admin_routes_accept_valid_token(client: TestClient) -> None:
