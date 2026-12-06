@@ -23,3 +23,4 @@ Read docs/SPEC.md before any work. Build milestones in order; stop for review af
 - The Verification section is mandatory: paste real terminal output (tests, lint, type check, curl/CLI runs, harbor results) that proves the change works. Nothing invented or summarised from memory.
 
 Log design decisions in docs/decisions.md.
+Keep docs/manual-testing/ guides in step with the behaviour they describe.
