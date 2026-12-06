@@ -25,5 +25,8 @@ refuse "no service code installed"               python -c "import northwind_exc
 refuse "no tests directory"                      test -e /tests
 refuse "cannot modify the CLI install"           touch /opt/northwind-cli/probe
 refuse "cannot modify system Python packages"    touch /usr/local/lib/python3.12/site-packages/probe
+refuse "cannot read the verifier environment"    ls /opt/verifier
 exit "$failures"
 '
+docker run --rm --user root --entrypoint /opt/verifier/bin/python "$image" \
+  -c "import northwind_grader.reward_plugin, pytest; print(\"PASS  root can run the verifier (pytest\", pytest.__version__ + \")\")"
