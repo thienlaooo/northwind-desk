@@ -10,6 +10,7 @@ resolution-markers = [
 members = [
     "northwind-common",
     "northwind-desk",
+    "northwind-exchange",
 ]
 
 [[package]]
@@ -503,6 +504,7 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "northwind-common" },
+    { name = "northwind-exchange" },
 ]
 
 [package.dev-dependencies]
@@ -515,7 +517,10 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "northwind-common", editable = "services/common" }]
+requires-dist = [
+    { name = "northwind-common", editable = "services/common" },
+    { name = "northwind-exchange", editable = "services/exchange" },
+]
 
 [package.metadata.requires-dev]
 dev = [
@@ -525,6 +530,17 @@ dev = [
     { name = "pytest-cov" },
     { name = "ruff" },
 ]
+
+[[package]]
+name = "northwind-exchange"
+version = "0.1.0"
+source = { editable = "services/exchange" }
+dependencies = [
+    { name = "northwind-common" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "northwind-common", editable = "services/common" }]
 
 [[package]]
 name = "opentelemetry-api"

@@ -2,7 +2,7 @@
 name = "northwind-desk"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["northwind-common"]
+dependencies = ["northwind-common", "northwind-exchange"]
 
 [dependency-groups]
 dev = ["httpx2", "mypy", "pytest", "pytest-cov", "ruff"]
@@ -28,6 +28,10 @@ addopts = "--import-mode=importlib"
 
 [tool.uv.sources]
 northwind-common = { workspace = true }
+northwind-exchange = { workspace = true }
 
 [tool.uv.workspace]
-members = ["services/common"]
+members = [
+    "services/common",
+    "services/exchange",
+]
