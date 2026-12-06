@@ -1,15 +1,13 @@
 import argparse
-import json
-import os
-import sys
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 from typing import Any
 
 from northwind_cli.formatting import clock_time, money, percent, table
-from northwind_cli.service_client import ServiceCallError, ServiceClient, ServiceUnavailable
+from northwind_cli.runner import Command, build_cli, run_cli, without_args
+from northwind_cli.service_client import ServiceClient
 
 EXCHANGE_URL_VARIABLE = "NW_EXCHANGE_URL"
-DEFAULT_EXCHANGE_URL = "http://exchange:8000"
+DEFAULT_EXCHANGE_URL = "http://localhost:8001"
 
 DESCRIPTION = """\
 Trade on the Northwind Capital exchange and inspect the fund's portfolio.
@@ -103,7 +101,7 @@ def show_orders(exchange: ServiceClient) -> tuple[Any, str]:
     return orders, table(headers, rows, {0, 3, 6, 7})
 
 
-def place_order(side: str) -> Callable[[ServiceClient, argparse.Namespace], tuple[Any, str]]:
+def place_order(side: str) -> Command:
     def place(exchange: ServiceClient, args: argparse.Namespace) -> tuple[Any, str]:
         payload = {"symbol": args.symbol, "side": side, "quantity": args.quantity}
         order = exchange.post("/orders", payload)
@@ -116,13 +114,7 @@ def place_order(side: str) -> Callable[[ServiceClient, argparse.Namespace], tupl
     return place
 
 
-def without_args(
-    command: Callable[[ServiceClient], tuple[Any, str]],
-) -> Callable[[ServiceClient, argparse.Namespace], tuple[Any, str]]:
-    return lambda exchange, _: command(exchange)
-
-
-COMMANDS: dict[str, Callable[[ServiceClient, argparse.Namespace], tuple[Any, str]]] = {
+COMMANDS: dict[str, Command] = {
     "instruments": without_args(show_instruments),
     "positions": without_args(show_positions),
     "exposure": without_args(show_exposure),
@@ -133,26 +125,7 @@ COMMANDS: dict[str, Callable[[ServiceClient, argparse.Namespace], tuple[Any, str
 
 
 def build_parser() -> argparse.ArgumentParser:
-    output = argparse.ArgumentParser(add_help=False)
-    output.add_argument(
-        "--json", action="store_true", help="print the raw JSON response instead of text"
-    )
-    parser = argparse.ArgumentParser(
-        prog="trade",
-        description=DESCRIPTION,
-        epilog=EPILOG,
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-    )
-    commands = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
-
-    def add(name: str, summary: str, details: str) -> argparse.ArgumentParser:
-        return commands.add_parser(
-            name,
-            parents=[output],
-            help=summary,
-            description=f"{summary}\n\n{details}",
-            formatter_class=argparse.RawDescriptionHelpFormatter,
-        )
+    parser, add = build_cli("trade", DESCRIPTION, EPILOG)
 
     add(
         "instruments",
@@ -189,20 +162,6 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
-    exchange = ServiceClient(
-        "exchange", os.environ.get(EXCHANGE_URL_VARIABLE, DEFAULT_EXCHANGE_URL)
+    return run_cli(
+        build_parser(), COMMANDS, "exchange", EXCHANGE_URL_VARIABLE, DEFAULT_EXCHANGE_URL, argv
     )
-    try:
-        payload, text = COMMANDS[args.command](exchange, args)
-    except ServiceCallError as failure:
-        if args.json:
-            print(json.dumps(failure.body, indent=2))
-        else:
-            print(f"Error ({failure.error}): {failure.detail}", file=sys.stderr)
-        return 1
-    except ServiceUnavailable as failure:
-        print(f"Error: {failure}", file=sys.stderr)
-        return 2
-    print(json.dumps(payload, indent=2) if args.json else text)
-    return 0
