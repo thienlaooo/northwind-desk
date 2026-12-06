@@ -1,10 +1,20 @@
 from fastapi import APIRouter, Request
 
+from northwind_common.admin import admin_router
 from northwind_common.errors import ServiceError
 from northwind_exchange.exchange import Exchange, OrderRejected
-from northwind_exchange.schemas import Exposure, Instrument, Order, OrderRequest, Portfolio
+from northwind_exchange.schemas import (
+    AdminState,
+    ConsistencyReport,
+    Exposure,
+    Instrument,
+    Order,
+    OrderRequest,
+    Portfolio,
+)
 
 public_router = APIRouter()
+exchange_admin_router = admin_router()
 
 
 def exchange_of(request: Request) -> Exchange:
@@ -42,3 +52,13 @@ def place_order(request: Request, order: OrderRequest) -> Order:
 @public_router.get("/orders")
 def list_orders(request: Request) -> list[Order]:
     return exchange_of(request).orders()
+
+
+@exchange_admin_router.get("/state")
+def get_admin_state(request: Request) -> AdminState:
+    return exchange_of(request).admin_state()
+
+
+@exchange_admin_router.get("/consistency")
+def get_consistency(request: Request) -> ConsistencyReport:
+    return exchange_of(request).consistency()

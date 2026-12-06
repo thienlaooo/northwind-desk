@@ -25,11 +25,19 @@ class PositionRow(Base):
     average_cost: Mapped[Decimal] = mapped_column(DecimalText)
 
 
+class InitialPositionRow(Base):
+    __tablename__ = "initial_positions"
+
+    symbol: Mapped[str] = mapped_column(ForeignKey("instruments.symbol"), primary_key=True)
+    quantity: Mapped[int]
+
+
 class AccountRow(Base):
     __tablename__ = "account"
 
     id: Mapped[int] = mapped_column(primary_key=True)
     cash: Mapped[Decimal] = mapped_column(DecimalText)
+    initial_cash: Mapped[Decimal] = mapped_column(DecimalText)
     max_order_notional: Mapped[Decimal] = mapped_column(DecimalText)
 
 

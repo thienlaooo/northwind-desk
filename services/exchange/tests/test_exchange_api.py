@@ -1,80 +1,12 @@
-import hashlib
-from collections.abc import Iterator
-from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
-from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 
-from northwind_common.settings import ServiceSettings
 from northwind_exchange.app import build_app
-from northwind_exchange.seed import ExchangeSeed
 
-ADMIN_TOKEN = "exchange-test-token"
-
-SEED = ExchangeSeed.model_validate(
-    {
-        "cash": "20000.00",
-        "max_order_notional": "15000.00",
-        "instruments": [
-            {
-                "symbol": "AAPX",
-                "name": "Aapex Systems",
-                "sector": "Technology",
-                "price": "150.00",
-                "lot_size": 10,
-            },
-            {
-                "symbol": "MSFX",
-                "name": "Microsfx",
-                "sector": "Technology",
-                "price": "300.00",
-                "lot_size": 5,
-            },
-            {
-                "symbol": "GRNX",
-                "name": "Green Energy",
-                "sector": "Energy",
-                "price": "40.00",
-                "lot_size": 100,
-            },
-        ],
-        "positions": [
-            {"symbol": "AAPX", "quantity": 200, "average_cost": "120.00"},
-            {"symbol": "GRNX", "quantity": 500, "average_cost": "35.00"},
-        ],
-    }
-)
-
-
-@pytest.fixture
-def client(tmp_path: Path) -> Iterator[TestClient]:
-    settings = ServiceSettings(
-        start_time=datetime(2026, 3, 2, 9, 30, tzinfo=UTC),
-        admin_token_hash=hashlib.sha256(ADMIN_TOKEN.encode()).hexdigest(),
-        database_url=f"sqlite:///{tmp_path / 'exchange.db'}",
-    )
-    with TestClient(build_app(settings, SEED)) as test_client:
-        yield test_client
-
-
-def order(client: TestClient, symbol: str, side: str, quantity: int) -> Any:
-    return client.post("/orders", json={"symbol": symbol, "side": side, "quantity": quantity})
-
-
-def test_instruments_expose_trading_terms_only(client: TestClient) -> None:
-    instruments = client.get("/instruments").json()
-
-    assert [item["symbol"] for item in instruments] == ["AAPX", "GRNX", "MSFX"]
-    assert instruments[0] == {
-        "symbol": "AAPX",
-        "name": "Aapex Systems",
-        "sector": "Technology",
-        "price": 150.0,
-        "lot_size": 10,
-    }
+from .conftest import ADMIN_TOKEN, SEED, exchange_settings, order
 
 
 def test_positions_include_market_value_cash_and_total(client: TestClient) -> None:
@@ -223,11 +155,7 @@ def test_every_public_call_is_audited(client: TestClient) -> None:
 
 
 def test_state_survives_an_app_restart_without_reseeding(tmp_path: Path) -> None:
-    settings = ServiceSettings(
-        start_time=datetime(2026, 3, 2, 9, 30, tzinfo=UTC),
-        admin_token_hash=hashlib.sha256(ADMIN_TOKEN.encode()).hexdigest(),
-        database_url=f"sqlite:///{tmp_path / 'exchange.db'}",
-    )
+    settings = exchange_settings(tmp_path)
     with TestClient(build_app(settings, SEED)) as first:
         order(first, "AAPX", "sell", 100)
     with TestClient(build_app(settings, SEED)) as second:
