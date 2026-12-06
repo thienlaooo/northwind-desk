@@ -124,3 +124,12 @@
 
 ## 2026-12-06 · Mail API shape
 - **Decision:** `POST /send` takes `to`/`cc` as one address or a list, and attachments as `{filename, content_base64}` (max 10, 2 MB each, plain file names only); the CLI (#14) reads files from `/data_room` or `/workspace` and uploads their content. Unreleased and unknown messages both return `404 message_not_found`. `/admin/inbox` (added beyond the spec) shows every seeded message with its release state and time.
+
+## 2026-12-06 · Chat replies are scheduled rows, not background jobs
+- **Decision:** when the agent posts a message matching a seed rule (`{channel, match_regex, reply, author, delay_seconds}`, case-insensitive `re.search`), the reply row is written at once with `posted_at = post time + delay_seconds`; reads show only rows whose `posted_at` the simulated clock has reached. Every matching post triggers its rule again. `/admin/messages` shows all rows with `by_agent`, `visible` and `reply_to`.
+- **Reason:** deterministic timing with no worker, and the verifier sees exactly what the agent could see and when.
+- **Alternatives:** a background task sleeping `delay_seconds` (non-deterministic under load); replying only once per rule (stateful; not needed yet).
+
+## 2026-12-06 · Channel names are lower case, `#` optional
+- **Decision:** channel names are normalized (strip, drop a leading `#`, lower-case) in the seed and in every route, so `chat read #Trading` and `chat read trading` are the same channel.
+- **Reason:** agents and people write channel names both ways. Graders should read `/admin/messages`; the audit log keeps the raw path the agent used.
