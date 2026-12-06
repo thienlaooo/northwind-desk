@@ -5,7 +5,7 @@ Read docs/SPEC.md before any work. Build milestones in order; stop for review af
 ## Code
 - No comments or docstrings. Descriptive names and small functions instead. CI enforces this.
 - Python 3.12, uv, ruff, mypy --strict, pytest. Tests with every change.
-- Verify every Harbor-specific detail against docs.harborframework.com; never guess.
+- Verify every Harbor-specific detail against docs.harborframework.com; never guess. Start from docs/harbor-notes.md and update it when Harbor changes.
 - Never expose admin tokens, service DBs or tests/ content to the agent's main container.
 - No secrets in the repo; never write results that did not come from a real run.
 
