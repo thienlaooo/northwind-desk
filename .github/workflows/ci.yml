@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+    types: [opened, edited, synchronize, reopened]
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pr-policy:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check branch flow
+        env:
+          HEAD: ${{ github.head_ref }}
+          BASE: ${{ github.base_ref }}
+        run: |
+          if [ "$BASE" = "develop" ] && [[ "$HEAD" != feature/* ]]; then
+            echo "::error::PRs into develop must come from feature/* (got $HEAD)"; exit 1
+          fi
+          if [ "$BASE" = "main" ] && [ "$HEAD" != "develop" ]; then
+            echo "::error::PRs into main must come from develop (got $HEAD)"; exit 1
+          fi
+          echo "$HEAD -> $BASE is allowed"
+
+      - name: Check verification artifacts
+        if: github.base_ref == 'develop'
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          verification=$(printf '%s\n' "$BODY" | tr -d '\r' \
+            | awk '/^## Verification/{found=1; next} /^## /{found=0} found' \
+            | grep -vE '^\s*(```[a-z]*)?\s*$' || true)
+          if [ -z "$verification" ]; then
+            echo "::error::The PR body needs a non-empty '## Verification' section with real output"; exit 1
+          fi
+          echo "Verification section has $(printf '%s\n' "$verification" | wc -l) lines"
+
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install
+        run: uv sync --locked
+
+      - name: No comments or docstrings
+        run: uv run python scripts/check_no_comments.py
+
+      - name: Ruff lint
+        run: uv run ruff check .
+
+      - name: Ruff format
+        run: uv run ruff format --check .
+
+      - name: Mypy
+        run: uv run mypy .
+
+      - name: Pytest
+        run: uv run pytest -v
