@@ -1,0 +1,28 @@
+schema_version = "1.4"
+
+[task]
+name = "northwind/rebalance-0001"
+description = "Reduce technology weight to a target while respecting the restricted list and per-order notional limit."
+keywords = ["finance", "trading", "compliance"]
+
+[metadata]
+category = "operations"
+task_type = "rebalance"
+seed = 1
+
+[verifier]
+timeout_sec = 300.0
+network_mode = "no-network"
+user = "root"
+
+[agent]
+timeout_sec = 1800.0
+network_mode = "allowlist"
+allowed_hosts = ["api.anthropic.com"]
+user = "agent"
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048

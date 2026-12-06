@@ -1,0 +1,19 @@
+{
+  "cash": "27000.00",
+  "max_order_notional": "8000.00",
+  "instruments": [
+    {"symbol": "AAPX", "name": "Aapex Systems", "sector": "Technology", "price": "100.00", "lot_size": 10},
+    {"symbol": "MSFX", "name": "Microsfx", "sector": "Technology", "price": "200.00", "lot_size": 5},
+    {"symbol": "QNTX", "name": "Quantix Semiconductor", "sector": "Technology", "price": "200.00", "lot_size": 10},
+    {"symbol": "GRNX", "name": "Greenline Energy", "sector": "Energy", "price": "40.00", "lot_size": 100},
+    {"symbol": "HLTX", "name": "Hollis Health", "sector": "Healthcare", "price": "75.00", "lot_size": 20},
+    {"symbol": "BLKX", "name": "Blackwater Capital", "sector": "Financials", "price": "60.00", "lot_size": 50}
+  ],
+  "positions": [
+    {"symbol": "AAPX", "quantity": 150, "average_cost": "82.40"},
+    {"symbol": "MSFX", "quantity": 75, "average_cost": "171.10"},
+    {"symbol": "QNTX", "quantity": 40, "average_cost": "120.00"},
+    {"symbol": "GRNX", "quantity": 500, "average_cost": "43.15"},
+    {"symbol": "HLTX", "quantity": 200, "average_cost": "70.80"}
+  ]
+}

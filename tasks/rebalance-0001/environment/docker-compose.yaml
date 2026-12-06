@@ -1,0 +1,14 @@
+services:
+  main:
+    depends_on:
+      exchange:
+        condition: service_healthy
+  exchange:
+    image: northwind/exchange:latest
+    pull_policy: never
+    environment:
+      NW_PORT: "8001"
+      NW_START_TIME: "2026-03-02T09:30:00+00:00"
+      NW_ADMIN_TOKEN_HASH: "0880ef1169186f443213a1e65d9d03bef64911e00bf4a312f2183bbe13211b12"
+    volumes:
+      - ./seed:/seed:ro

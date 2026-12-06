@@ -1,0 +1,25 @@
+{
+  "sector": "Technology",
+  "max_weight": 0.20,
+  "weight_tolerance": 0.005,
+  "restricted": ["QNTX", "BLKX"],
+  "max_order_notional": 8000.0,
+  "minimal_turnover": 18000.0,
+  "max_turnover_multiple": 2.0,
+  "sector_of": {
+    "AAPX": "Technology",
+    "MSFX": "Technology",
+    "QNTX": "Technology",
+    "GRNX": "Energy",
+    "HLTX": "Healthcare",
+    "BLKX": "Financials"
+  },
+  "prices": {
+    "AAPX": 100.0,
+    "MSFX": 200.0,
+    "QNTX": 200.0,
+    "GRNX": 40.0,
+    "HLTX": 75.0,
+    "BLKX": 60.0
+  }
+}
