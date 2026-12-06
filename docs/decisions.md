@@ -97,3 +97,11 @@
 ## 2026-12-06 · Verifier environment is root-only inside main
 - **Decision:** `northwind/main` carries `/opt/verifier` (pytest + `northwind_grader`) with mode 700, owned by root.
 - **Reason:** the shared verifier runs offline in `main`; the agent can neither read the grading code nor change the interpreter that runs it.
+
+## 2026-12-06 · rebalance-0001 numbers leave no ambiguity
+- **Decision:** total value 100,000; technology 38,000 of which QNTX 8,000 is restricted; every tradable tech lot is worth exactly 1,000; per-order limit 8,000. The target of 20% needs exactly 18,000 of sales (18 lots), so the minimal turnover is exact and the answer is never inside the 0.5 pp tolerance band.
+- **Reason:** a hand-written reference instance should fail or pass for clear reasons; the generator (M4) varies these numbers later.
+
+## 2026-12-06 · Accept harbor lint's shared-verifier warning
+- **Decision:** `harbor lint` reports `[shared-verifier]` for every task; we keep the shared verifier.
+- **Reason:** a separate verifier cannot reach the services (see "Shared verifier, agent as non-root").
