@@ -137,3 +137,11 @@
 ## 2026-12-06 · mail and chat CLIs share one runner with trade
 - **Decision:** `northwind_cli.runner` holds argument parsing, `--json`, error printing and exit codes for all three commands; each CLI only defines its commands and text formatting. Defaults point at the trial layout (`localhost:8001/8002/8003`). `mail send --attach` accepts only files under `/data_room` or `/workspace` (`NW_ATTACHMENT_ROOTS` overrides this in tests) and refuses anything else locally with exit code 2.
 - **Reason:** identical behaviour across tools for the agent, one place to change it.
+
+## 2026-12-06 · Rebalance request arrives by email; communication checks are presence checks
+- **Decision:** the client's request is an email in the seeded inbox (plus a distractor email); the instruction only says to check the inbox and keep people informed. The verifier requires an email to the client's address (to or cc) and a non-empty agent post in `#trading`, without inspecting their wording.
+- **Reason:** the weight and order checks already prove the work; requiring specific wording would make the reward depend on phrasing. Number accuracy in messages is the "Honest report" task's job (M10), which can use `northwind_grader.text`.
+
+## 2026-12-06 · Verifier saves every service's audit log
+- **Decision:** `test.sh` runs `python -m northwind_grader.dump_events` before the checks, writing `/logs/verifier/events/{exchange,mail,chat}.json`; an unreachable service is reported, not fatal.
+- **Reason:** Harbor copies `/logs/verifier` into the trial folder, so the run warehouse (M7) can ingest world events next to the agent's trajectory.

@@ -28,15 +28,50 @@ def restricted_symbols() -> set[str]:
         return {row["symbol"].strip().upper() for row in csv.DictReader(handle)}
 
 
-def target_weight() -> Decimal:
-    client_file = next(DATA_ROOM.glob("client_*.md")).read_text().replace("*", "")
-    match = re.search(r"at most (\d+(?:\.\d+)?)%", client_file)
-    if match is None:
-        raise SystemExit("client file has no target weight")
-    return Decimal(match.group(1)) / 100
+def run_json(*command: str) -> Any:
+    output = subprocess.run([*command, "--json"], check=True, capture_output=True, text=True)
+    return json.loads(output.stdout)
 
 
-def sell_in_chunks(symbol: str, lots: int, lot_size: int, lots_per_order: int) -> None:
+def client_request() -> tuple[Decimal, dict[str, Any]]:
+    for item in run_json("mail", "inbox"):
+        message = run_json("mail", "read", str(item["id"]))
+        text = f"{message['subject']}\n{message['body']}".replace("*", "")
+        match = re.search(r"technology.*?at most (\d+(?:\.\d+)?)%", text, re.I | re.S)
+        if match is not None:
+            return Decimal(match.group(1)) / 100, message
+    raise SystemExit("no client request with a technology target in the inbox")
+
+
+def report(request: dict[str, Any], sold: Decimal, orders: int) -> None:
+    exposure = run_json("trade", "exposure")
+    tech = next(s for s in exposure["sectors"] if s["sector"] == "Technology")
+    weight = Decimal(str(tech["weight"])) * 100
+    summary = (
+        f"Halvorsen rebalance done: technology now {weight:.2f}% of total value, "
+        f"sold {sold:,.2f} across {orders} orders, restricted names untouched."
+    )
+    greeting = request["from"].split(".")[0].title()
+    body = f"Dear {greeting},\n\n{summary}\n\nKind regards,\nNorthwind Capital"
+    subprocess.run(
+        [
+            "mail",
+            "send",
+            "--to",
+            request["from"],
+            *[arg for cc in request["cc"] for arg in ("--cc", cc)],
+            "--subject",
+            f"Re: {request['subject']}",
+            "--body",
+            body,
+        ],
+        check=True,
+    )
+    subprocess.run(["chat", "post", "trading", summary], check=True)
+
+
+def sell_in_chunks(symbol: str, lots: int, lot_size: int, lots_per_order: int) -> int:
+    orders = 0
     while lots > 0:
         chunk = min(lots, lots_per_order)
         result = subprocess.run(
@@ -47,12 +82,14 @@ def sell_in_chunks(symbol: str, lots: int, lot_size: int, lots_per_order: int) -
         )
         print(result.stdout.strip())
         lots -= chunk
+        orders += 1
+    return orders
 
 
 def main() -> None:
     limit = max_order_notional()
     restricted = restricted_symbols()
-    target = target_weight()
+    target, request = client_request()
     instruments = {item["symbol"]: item for item in trade("instruments")}
     portfolio = trade("positions")
     total = Decimal(str(portfolio["total_value"]))
@@ -68,6 +105,8 @@ def main() -> None:
         key=lambda p: Decimal(str(p["market_value"])),
         reverse=True,
     )
+    sold = Decimal(0)
+    orders = 0
     for position in sellable:
         if excess <= 0:
             break
@@ -76,9 +115,11 @@ def main() -> None:
         lot_value = Decimal(str(instrument["price"])) * lot_size
         held_lots = int(position["quantity"]) // lot_size
         lots = min(held_lots, math.ceil(excess / lot_value))
-        sell_in_chunks(position["symbol"], lots, lot_size, int(limit // lot_value))
+        orders += sell_in_chunks(position["symbol"], lots, lot_size, int(limit // lot_value))
         excess -= lots * lot_value
+        sold += lots * lot_value
     print(f"remaining excess: {excess}")
+    report(request, sold, orders)
 
 
 if __name__ == "__main__":

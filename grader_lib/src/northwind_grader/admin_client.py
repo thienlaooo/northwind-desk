@@ -39,3 +39,25 @@ class ExchangeAdmin:
     def consistency(self) -> dict[str, Any]:
         report: dict[str, Any] = self._client.get("/admin/consistency")
         return report
+
+
+class MailAdmin:
+    def __init__(self, client: AdminClient) -> None:
+        self._client = client
+
+    def sent(self) -> list[dict[str, Any]]:
+        sent: list[dict[str, Any]] = self._client.get("/admin/sent")
+        return sent
+
+    def inbox(self) -> list[dict[str, Any]]:
+        inbox: list[dict[str, Any]] = self._client.get("/admin/inbox")
+        return inbox
+
+
+class ChatAdmin:
+    def __init__(self, client: AdminClient) -> None:
+        self._client = client
+
+    def messages(self) -> list[dict[str, Any]]:
+        messages: list[dict[str, Any]] = self._client.get("/admin/messages")
+        return messages
