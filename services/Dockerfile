@@ -5,6 +5,7 @@ ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never \
 WORKDIR /build
 COPY pyproject.toml uv.lock ./
 COPY services ./services
+COPY cli ./cli
 RUN uv sync --locked --no-dev --no-editable --package "northwind-${SERVICE}"
 
 FROM python:3.12-slim-bookworm

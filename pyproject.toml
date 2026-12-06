@@ -2,7 +2,7 @@
 name = "northwind-desk"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["northwind-common", "northwind-exchange"]
+dependencies = ["northwind-cli", "northwind-common", "northwind-exchange"]
 
 [dependency-groups]
 dev = ["httpx2", "mypy", "pytest", "pytest-cov", "ruff"]
@@ -18,16 +18,17 @@ select = ["E", "F", "I", "UP", "B", "ERA"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-mypy_path = ["scripts", "services/common/src", "services/exchange/src"]
+mypy_path = ["scripts", "cli/src", "services/common/src", "services/exchange/src"]
 explicit_package_bases = true
 plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
 pythonpath = ["scripts"]
-testpaths = ["tests", "services"]
+testpaths = ["tests", "services", "cli"]
 addopts = "--import-mode=importlib"
 
 [tool.uv.sources]
+northwind-cli = { workspace = true }
 northwind-common = { workspace = true }
 northwind-exchange = { workspace = true }
 
@@ -35,4 +36,5 @@ northwind-exchange = { workspace = true }
 members = [
     "services/common",
     "services/exchange",
+    "cli",
 ]
