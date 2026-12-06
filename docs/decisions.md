@@ -89,3 +89,11 @@
 ## 2026-12-06 · Agent image layout
 - **Decision:** `northwind/main` is `python:3.12-slim` with `curl` and `procps`, the CLI in a root-owned venv at `/opt/northwind-cli` (linked as `/usr/local/bin/trade`), a non-root user `agent` (uid 1000), writable `/workspace`, and `NW_EXCHANGE_URL=http://localhost:8001`. Node and Claude Code are left to Harbor's agent setup.
 - **Reason:** the agent can use the tools but cannot change them or the system Python the shared verifier runs; `scripts/check_main_image.sh` enforces this in CI.
+
+## 2026-12-06 · Checks are pytest tests; a plugin turns them into reward keys
+- **Decision:** each verifier check is a `test_<check>` function. `northwind_grader.reward_plugin`, loaded with `pytest -p`, writes `{"reward": 0|1, "<check>": 0|1}`; errors, skips and collection failures count as failures, and the file is written even when nothing could be collected.
+- **Reason:** tests stay ordinary pytest, failure messages land in `test-stdout.txt`, and Harbor always finds a reward file.
+
+## 2026-12-06 · Verifier environment is root-only inside main
+- **Decision:** `northwind/main` carries `/opt/verifier` (pytest + `northwind_grader`) with mode 700, owned by root.
+- **Reason:** the shared verifier runs offline in `main`; the agent can neither read the grading code nor change the interpreter that runs it.

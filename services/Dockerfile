@@ -6,6 +6,7 @@ WORKDIR /build
 COPY pyproject.toml uv.lock ./
 COPY services ./services
 COPY cli ./cli
+COPY grader_lib ./grader_lib
 RUN uv sync --locked --no-dev --no-editable --package "northwind-${SERVICE}"
 
 FROM python:3.12-slim-bookworm
