@@ -44,3 +44,7 @@
 ## 2026-12-06 · Symbols normalized to upper case
 - **Decision:** `POST /orders` upper-cases and trims `symbol`; the audit log keeps the raw request.
 - **Reason:** `trade buy aapx` should work; graders reading the audit log must normalize symbols the same way.
+
+## 2026-12-06 · Consistency checks cash as well as positions
+- **Decision:** the exchange stores the seed's initial positions and cash; `/admin/consistency` checks every position equals initial plus signed fills, and cash equals initial cash minus signed fill notionals.
+- **Reason:** the spec asks for positions; checking cash too catches a fill bookkept on one side only for no extra cost.
