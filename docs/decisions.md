@@ -105,3 +105,8 @@
 ## 2026-12-06 · Accept harbor lint's shared-verifier warning
 - **Decision:** `harbor lint` reports `[shared-verifier]` for every task; we keep the shared verifier.
 - **Reason:** a separate verifier cannot reach the services (see "Shared verifier, agent as non-root").
+
+## 2026-12-06 · Models through OpenRouter; allowlist both API hosts
+- **Decision:** model runs use Claude Code with OpenRouter models (`-m openrouter/<id>`), starting with `deepseek/deepseek-v4.1-flash`. Task allowlists contain `api.anthropic.com` and `openrouter.ai`.
+- **Reason:** the owner has OpenRouter credits and wants low-cost runs for a pet project; one task definition then works with either provider.
+- **Alternatives:** Anthropic API only (higher cost per run); Harbor's model-agnostic `terminus-2` agent (the spec names Claude Code as the agent).

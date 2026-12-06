@@ -92,7 +92,18 @@ Consequences, measured with the probe ([Experiments](#experiments)):
 |---|---|---|
 | `oracle` | Uploads `solution/` to `/solution` and runs `solve.sh` in the task's working directory with `solution.env`; its output is saved to `agent/oracle.txt`. | `harbor/agents/oracle.py:95-145`, probe |
 | `nop` | `setup` and `run` do nothing, so it is the do-nothing baseline. | `harbor/agents/nop.py:20-32` |
-| `claude-code` | Installed agent; needs an API key and network access to its API during the agent phase. | `harbor/models/agent/name.py:8` |
+| `claude-code` | Installed agent (Claude Code 2.1.337 in our run); needs an API key and network access to its API during the agent phase. Harbor sets `disable_web_search` automatically under a restricted policy. | `harbor/models/agent/name.py:8`, real run |
+
+### Non-Anthropic models through OpenRouter
+
+- `-m openrouter/<model-id>` makes `claude-code` talk to OpenRouter's Anthropic-compatible endpoint `https://openrouter.ai/api` with `OPENROUTER_API_KEY`. `harbor/agents/agent_auth_resolution.py:234-243`, `harbor/agents/installed/claude_code.py:218-320`.
+- The agent-phase allowlist needs `openrouter.ai`; no other host was required in the real run (Claude Code started, worked and finished with only that host reachable).
+- `agent_result.cost_usd` is `null` for OpenRouter models. Claude Code's own `total_cost_usd` in `agent/claude-code.txt` is computed with Claude prices and is wrong for other models; use token counts times the OpenRouter price, or OpenRouter's activity page.
+- The trajectory Claude Code produces is `ATIF-v1.7` (valid; Harbor accepts v1.0–v1.8).
+
+```bash
+harbor run -p tasks/rebalance-0001 -a claude-code -m openrouter/deepseek/deepseek-v4.1-flash --env-file .env -o jobs
+```
 
 ## Running
 
