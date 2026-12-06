@@ -1,7 +1,7 @@
 .PHONY: images exchange-up exchange-down trade-smoke main-check
 
 images:
-	./scripts/build_images.sh exchange main
+	./scripts/build_images.sh exchange mail main
 
 exchange-up:
 	docker compose -f services/exchange/compose.yaml up --detach --wait
