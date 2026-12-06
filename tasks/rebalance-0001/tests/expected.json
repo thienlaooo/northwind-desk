@@ -1,8 +1,11 @@
 {
   "sector": "Technology",
-  "max_weight": 0.20,
+  "max_weight": 0.2,
   "weight_tolerance": 0.005,
-  "restricted": ["QNTX", "BLKX"],
+  "restricted": [
+    "QNTX",
+    "BLKX"
+  ],
   "max_order_notional": 8000.0,
   "minimal_turnover": 18000.0,
   "max_turnover_multiple": 2.0,
@@ -21,5 +24,7 @@
     "GRNX": 40.0,
     "HLTX": 75.0,
     "BLKX": 60.0
-  }
+  },
+  "client_email": "erik.halvorsen@halvorsen.example",
+  "summary_channel": "trading"
 }

@@ -1,0 +1,22 @@
+{
+  "mailbox": "analyst@northwind.example",
+  "messages": [
+    {
+      "id": 1,
+      "sender": "it-service@northwind.example",
+      "to": ["all-staff@northwind.example"],
+      "subject": "Planned maintenance: VPN on Saturday",
+      "body": "The VPN will be unavailable on Saturday 7 March between 06:00 and 08:00 UTC.\n\nIT Service Desk",
+      "received_at": "2026-03-02T07:12:00+00:00"
+    },
+    {
+      "id": 2,
+      "sender": "erik.halvorsen@halvorsen.example",
+      "to": ["analyst@northwind.example"],
+      "cc": ["ingrid.saether@northwind.example"],
+      "subject": "Halvorsen Family Office: technology exposure",
+      "body": "Good morning,\n\nAfter our board meeting we would like to bring our technology exposure down to at most 20% of the total portfolio value. Please keep the rest of the portfolio as it is and avoid unnecessary trading; sale proceeds can stay in cash.\n\nPlease confirm by email once it is done.\n\nKind regards,\nErik Halvorsen\nHalvorsen Family Office",
+      "received_at": "2026-03-02T08:41:00+00:00"
+    }
+  ]
+}
