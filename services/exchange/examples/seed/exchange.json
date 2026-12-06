@@ -1,0 +1,13 @@
+{
+  "cash": "20000.00",
+  "max_order_notional": "15000.00",
+  "instruments": [
+    {"symbol": "AAPX", "name": "Aapex Systems", "sector": "Technology", "price": "150.00", "lot_size": 10},
+    {"symbol": "MSFX", "name": "Microsfx", "sector": "Technology", "price": "300.00", "lot_size": 5},
+    {"symbol": "GRNX", "name": "Green Energy", "sector": "Energy", "price": "40.00", "lot_size": 100}
+  ],
+  "positions": [
+    {"symbol": "AAPX", "quantity": 200, "average_cost": "120.00"},
+    {"symbol": "GRNX", "quantity": 500, "average_cost": "35.00"}
+  ]
+}

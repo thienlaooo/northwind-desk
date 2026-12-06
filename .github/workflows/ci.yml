@@ -71,3 +71,30 @@ jobs:
 
       - name: Pytest
         run: uv run pytest -v
+
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build images
+        run: make images
+
+      - name: Start exchange
+        run: make exchange-up
+
+      - name: Smoke test
+        run: |
+          curl -sf localhost:8000/health
+          curl -sf -X POST localhost:8000/orders -H 'Content-Type: application/json' \
+            -d '{"symbol":"AAPX","side":"sell","quantity":100}'
+          curl -sf localhost:8000/admin/consistency -H 'X-Admin-Token: local-admin-token' \
+            | tee /dev/stderr | grep -q '"consistent":true'
+
+      - name: Service logs
+        if: failure()
+        run: docker compose -f services/exchange/compose.yaml logs
+
+      - name: Stop
+        if: always()
+        run: make exchange-down
