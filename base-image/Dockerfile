@@ -1,0 +1,21 @@
+FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim AS build
+ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never \
+    UV_PROJECT_ENVIRONMENT=/opt/northwind-cli
+WORKDIR /build
+COPY pyproject.toml uv.lock ./
+COPY services ./services
+COPY cli ./cli
+RUN uv sync --locked --no-dev --no-editable --package northwind-cli
+
+FROM python:3.12-slim-bookworm
+RUN apt-get update \
+    && apt-get install --yes --no-install-recommends curl procps \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --create-home --uid 1000 --shell /bin/bash agent \
+    && mkdir -p /workspace /data_room \
+    && chown agent:agent /workspace
+COPY --from=build /opt/northwind-cli /opt/northwind-cli
+RUN ln -s /opt/northwind-cli/bin/trade /usr/local/bin/trade
+ENV NW_EXCHANGE_URL=http://localhost:8001 \
+    PYTHONUNBUFFERED=1
+WORKDIR /workspace
