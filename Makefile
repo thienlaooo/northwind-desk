@@ -1,4 +1,4 @@
-.PHONY: images exchange-up exchange-down trade-smoke main-check
+.PHONY: images exchange-up exchange-down trade-smoke main-check oracle
 
 images:
 	./scripts/build_images.sh exchange mail chat main
@@ -14,3 +14,8 @@ trade-smoke:
 
 main-check:
 	./scripts/check_main_image.sh
+
+N ?= 20
+
+oracle:
+	./scripts/run_oracle_checks.sh --count $(N)

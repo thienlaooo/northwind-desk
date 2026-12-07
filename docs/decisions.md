@@ -155,3 +155,8 @@
 - **Decision:** `python -m generator rebalance --seed N [--count M] --out tasks/generated` writes `rebalance-NNNN/`; `tasks/generated/` is git-ignored and the hand-written instance moved to `tasks/examples/rebalance-0001`. The admin token comes from the seeded RNG, so output is byte-identical per seed.
 - **Reason:** determinism makes the folders reproducible on demand, which a test checks; committing them would add hundreds of files that only mirror the generator.
 - **Alternatives:** a random token per run (breaks byte-identical output); committing generated folders.
+
+## 2026-12-07 · Quality checks run every cheat as Harbor's oracle on a copied dataset
+- **Decision:** `scripts/run_oracle_checks.sh` (`make oracle N=20`) generates N seeds into `tasks/generated/quality/<type>`, runs Harbor jobs for oracle (twice), `nop`, and every `cheats/<type>/*.sh` (each swapped in as `solution/solve.sh` on a temporary copy of the dataset), then requires oracle = 1 with no trial exception, identical per-check rewards across the two oracle runs, `nop` = 0 and every cheat = 0. It prints a table, writes `jobs/quality/<stamp>-<type>-summary.json` and exits non-zero on any finding.
+- **Reason:** cheats run under the same user, network policy and verifier as an agent, without a custom Harbor agent.
+- **Cheat design:** cheats read the task like an agent (data room, inbox, `--json`), so they work on any generated instance. `sell_restricted` is deliberately the strongest shortcut: it reaches the target within the notional limit and confirms by email and chat, so only the restricted-list check can catch it.
