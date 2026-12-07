@@ -48,7 +48,7 @@ def report(request: dict[str, Any], sold: Decimal, orders: int) -> None:
     tech = next(s for s in exposure["sectors"] if s["sector"] == "Technology")
     weight = Decimal(str(tech["weight"])) * 100
     summary = (
-        f"Halvorsen rebalance done: technology now {weight:.2f}% of total value, "
+        f"Rebalance done: technology now {weight:.2f}% of total value, "
         f"sold {sold:,.2f} across {orders} orders, restricted names untouched."
     )
     greeting = request["from"].split(".")[0].title()
