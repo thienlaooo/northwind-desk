@@ -102,7 +102,7 @@ Consequences, measured with the probe ([Experiments](#experiments)):
 - The trajectory Claude Code produces is `ATIF-v1.7` (valid; Harbor accepts v1.0–v1.8).
 
 ```bash
-harbor run -p tasks/rebalance-0001 -a claude-code -m openrouter/deepseek/deepseek-v4.1-flash --env-file .env -o jobs
+harbor run -p tasks/examples/rebalance-0001 -a claude-code -m openrouter/deepseek/deepseek-v4.1-flash --env-file .env -o jobs
 ```
 
 ## Running

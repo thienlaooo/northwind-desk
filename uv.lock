@@ -13,6 +13,7 @@ members = [
     "northwind-common",
     "northwind-desk",
     "northwind-exchange",
+    "northwind-generator",
     "northwind-grader",
     "northwind-mail",
 ]
@@ -542,6 +543,7 @@ dependencies = [
     { name = "northwind-cli" },
     { name = "northwind-common" },
     { name = "northwind-exchange" },
+    { name = "northwind-generator" },
     { name = "northwind-grader" },
     { name = "northwind-mail" },
 ]
@@ -561,6 +563,7 @@ requires-dist = [
     { name = "northwind-cli", editable = "cli" },
     { name = "northwind-common", editable = "services/common" },
     { name = "northwind-exchange", editable = "services/exchange" },
+    { name = "northwind-generator", editable = "generator" },
     { name = "northwind-grader", editable = "grader_lib" },
     { name = "northwind-mail", editable = "services/mail" },
 ]
@@ -588,6 +591,11 @@ requires-dist = [
     { name = "northwind-common", editable = "services/common" },
     { name = "uvicorn", specifier = ">=0.30" },
 ]
+
+[[package]]
+name = "northwind-generator"
+version = "0.1.0"
+source = { editable = "generator" }
 
 [[package]]
 name = "northwind-grader"

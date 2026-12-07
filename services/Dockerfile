@@ -3,10 +3,7 @@ ARG SERVICE
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never \
     UV_PROJECT_ENVIRONMENT=/opt/venv
 WORKDIR /build
-COPY pyproject.toml uv.lock ./
-COPY services ./services
-COPY cli ./cli
-COPY grader_lib ./grader_lib
+COPY . .
 RUN uv sync --locked --no-dev --no-editable --package "northwind-${SERVICE}"
 
 FROM python:3.12-slim-bookworm
