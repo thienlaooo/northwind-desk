@@ -2,7 +2,7 @@
 name = "northwind-desk"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["northwind-chat", "northwind-cli", "northwind-common", "northwind-exchange", "northwind-grader", "northwind-mail"]
+dependencies = ["northwind-chat", "northwind-cli", "northwind-common", "northwind-exchange", "northwind-generator", "northwind-grader", "northwind-mail"]
 
 [dependency-groups]
 dev = ["httpx2", "mypy", "pytest", "pytest-cov", "ruff"]
@@ -18,7 +18,7 @@ select = ["E", "F", "I", "UP", "B", "ERA"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-mypy_path = ["scripts", "cli/src", "grader_lib/src", "services/common/src", "services/exchange/src", "services/mail/src", "services/chat/src"]
+mypy_path = ["scripts", "cli/src", "generator/src", "grader_lib/src", "services/common/src", "services/exchange/src", "services/mail/src", "services/chat/src"]
 explicit_package_bases = true
 plugins = ["pydantic.mypy"]
 
@@ -28,6 +28,7 @@ testpaths = ["tests", "services", "cli", "grader_lib"]
 addopts = "--import-mode=importlib"
 
 [tool.uv.sources]
+northwind-generator = { workspace = true }
 northwind-chat = { workspace = true }
 northwind-mail = { workspace = true }
 northwind-grader = { workspace = true }
@@ -43,4 +44,5 @@ members = [
     "grader_lib",
     "services/mail",
     "services/chat",
+    "generator",
 ]
