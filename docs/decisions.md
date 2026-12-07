@@ -145,3 +145,13 @@
 ## 2026-12-06 · Verifier saves every service's audit log
 - **Decision:** `test.sh` runs `python -m northwind_grader.dump_events` before the checks, writing `/logs/verifier/events/{exchange,mail,chat}.json`; an unreachable service is reported, not fatal.
 - **Reason:** Harbor copies `/logs/verifier` into the trial folder, so the run warehouse (M7) can ingest world events next to the agent's trajectory.
+
+## 2026-12-07 · Rebalance generator guarantees one exact answer
+- **Decision:** every tradable technology lot in an instance has the same value `u` (500, 1,000 or 2,000; price = u / lot size). Total value is 80–150 lots, the target is 15–25% and lands on a whole lot, the required sale `S` is a whole number of lots larger than the per-order limit, and the single restricted technology holding never exceeds the target. Selling exactly `S` reaches the target exactly; one lot less is always more than 0.5 pp over it. Minimal turnover is therefore exactly `S`.
+- **Reason:** graders and reference solutions never meet an instance that is ambiguous at the tolerance boundary or unsolvable; a 300-seed property test enforces this.
+- **Alternatives:** free prices and lot sizes with a knapsack solver for minimal turnover (more realistic numbers, harder to prove unambiguous).
+
+## 2026-12-07 · Generated tasks are not committed; admin tokens derive from the seed
+- **Decision:** `python -m generator rebalance --seed N [--count M] --out tasks/generated` writes `rebalance-NNNN/`; `tasks/generated/` is git-ignored and the hand-written instance moved to `tasks/examples/rebalance-0001`. The admin token comes from the seeded RNG, so output is byte-identical per seed.
+- **Reason:** determinism makes the folders reproducible on demand, which a test checks; committing them would add hundreds of files that only mirror the generator.
+- **Alternatives:** a random token per run (breaks byte-identical output); committing generated folders.
