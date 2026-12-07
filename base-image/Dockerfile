@@ -1,10 +1,7 @@
 FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim AS build
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 WORKDIR /build
-COPY pyproject.toml uv.lock ./
-COPY services ./services
-COPY cli ./cli
-COPY grader_lib ./grader_lib
+COPY . .
 RUN UV_PROJECT_ENVIRONMENT=/opt/northwind-cli \
     uv sync --locked --no-dev --no-editable --package northwind-cli \
     && UV_PROJECT_ENVIRONMENT=/opt/verifier \
