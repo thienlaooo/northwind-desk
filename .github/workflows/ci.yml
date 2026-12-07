@@ -72,6 +72,13 @@ jobs:
       - name: Pytest
         run: uv run pytest -v
 
+      - name: Generator determinism
+        run: |
+          uv run python -m generator rebalance --seed 1 --count 10 --out "$RUNNER_TEMP/gen-a"
+          uv run python -m generator rebalance --seed 1 --count 10 --out "$RUNNER_TEMP/gen-b"
+          diff -r "$RUNNER_TEMP/gen-a" "$RUNNER_TEMP/gen-b"
+          echo "10 seeds generated twice are byte-identical"
+
   images:
     runs-on: ubuntu-latest
     steps:
@@ -106,3 +113,40 @@ jobs:
       - name: Stop
         if: always()
         run: make exchange-down
+
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install
+        run: uv sync --locked
+
+      - name: Install Harbor
+        run: uv tool install harbor==0.28.0
+
+      - name: Pull Harbor's kernel probe image
+        run: docker pull alpine:3.23.4
+
+      - name: Build images
+        run: make images
+
+      - name: Oracle, do-nothing, cheat and repeat checks on 3 seeds
+        run: ./scripts/run_oracle_checks.sh --count 3 --concurrency 3
+
+      - name: Upload trial results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-trials
+          path: |
+            jobs/quality/*-summary.json
+            jobs/quality/*/*/result.json
+            jobs/quality/*/*/verifier/test-stdout.txt
+            jobs/quality/*/*/agent/oracle.txt
+          if-no-files-found: warn
