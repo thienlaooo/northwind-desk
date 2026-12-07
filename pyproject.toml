@@ -20,6 +20,7 @@ python_version = "3.12"
 strict = true
 mypy_path = ["scripts", "cli/src", "generator/src", "grader_lib/src", "services/common/src", "services/exchange/src", "services/mail/src", "services/chat/src"]
 explicit_package_bases = true
+exclude = ["^tasks/generated/", "^jobs/"]
 plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
