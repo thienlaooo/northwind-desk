@@ -1,0 +1,65 @@
+[
+  {
+    "seq": 1,
+    "ts": "2026-03-02T09:33:25.918837Z",
+    "service": "exchange",
+    "endpoint": "GET /positions",
+    "args": {},
+    "result": {
+      "positions": [
+        {
+          "symbol": "AAPX",
+          "quantity": 25,
+          "average_cost": 340.0,
+          "price": 400.0,
+          "market_value": 10000.0
+        },
+        {
+          "symbol": "DTLX",
+          "quantity": 750,
+          "average_cost": 27.6,
+          "price": 40.0,
+          "market_value": 30000.0
+        },
+        {
+          "symbol": "GRNX",
+          "quantity": 410,
+          "average_cost": 77.79,
+          "price": 67.06,
+          "market_value": 27494.6
+        },
+        {
+          "symbol": "HLTX",
+          "quantity": 80,
+          "average_cost": 61.66,
+          "price": 70.07,
+          "market_value": 5605.6
+        },
+        {
+          "symbol": "MNRX",
+          "quantity": 850,
+          "average_cost": 34.92,
+          "price": 30.9,
+          "market_value": 26265.0
+        },
+        {
+          "symbol": "MSFX",
+          "quantity": 90,
+          "average_cost": 154.0,
+          "price": 200.0,
+          "market_value": 18000.0
+        },
+        {
+          "symbol": "PXLX",
+          "quantity": 1800,
+          "average_cost": 11.4,
+          "price": 20.0,
+          "market_value": 36000.0
+        }
+      ],
+      "cash": 78634.8,
+      "total_value": 232000.0
+    },
+    "status": 200
+  }
+]

@@ -2,7 +2,7 @@
 name = "northwind-desk"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["northwind-chat", "northwind-cli", "northwind-common", "northwind-exchange", "northwind-generator", "northwind-grader", "northwind-mail"]
+dependencies = ["northwind-chat", "northwind-cli", "northwind-common", "northwind-exchange", "northwind-generator", "northwind-grader", "northwind-mail", "northwind-runlog"]
 
 [dependency-groups]
 dev = ["httpx2", "mypy", "pytest", "pytest-cov", "ruff"]
@@ -18,7 +18,7 @@ select = ["E", "F", "I", "UP", "B", "ERA"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-mypy_path = ["scripts", "cli/src", "generator/src", "grader_lib/src", "services/common/src", "services/exchange/src", "services/mail/src", "services/chat/src"]
+mypy_path = ["scripts", "cli/src", "generator/src", "grader_lib/src", "runlog/src", "services/common/src", "services/exchange/src", "services/mail/src", "services/chat/src"]
 explicit_package_bases = true
 exclude = ["^tasks/generated/", "^jobs/"]
 plugins = ["pydantic.mypy"]
@@ -32,6 +32,7 @@ addopts = "--import-mode=importlib"
 northwind-generator = { workspace = true }
 northwind-chat = { workspace = true }
 northwind-mail = { workspace = true }
+northwind-runlog = { workspace = true }
 northwind-grader = { workspace = true }
 northwind-cli = { workspace = true }
 northwind-common = { workspace = true }
@@ -46,4 +47,5 @@ members = [
     "services/mail",
     "services/chat",
     "generator",
+    "runlog",
 ]
