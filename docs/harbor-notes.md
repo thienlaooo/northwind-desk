@@ -126,6 +126,20 @@ jobs/<job-name>/
 Observed in the probe runs. The source docstring says `results.json`; the real file is `result.json`.
 The trial `result.json` holds `verifier_result.rewards`, `exception_info`, `agent_result`, timing fields and `task_checksum`.
 
+### Interview model runs
+
+Start OrbStack on macOS and select its Docker-compatible context. Build the current Northwind images before running the two models locally in Harbor.
+
+```bash
+export DOCKER_CONTEXT=orbstack
+make images
+./scripts/run_models.sh --seed 1 deepseek/deepseek-v4.1-flash openai/gpt-oss-120b
+```
+
+The runner uses Harbor 0.28.0 and reads `OPENROUTER_API_KEY` from the environment or local `.env`. Set the key’s spending cap in OpenRouter before starting. The runner checks that the cap exists and has remaining budget. [OpenRouter key settings](https://openrouter.ai/settings/keys)
+
+The runner prints a summary for each attempt and checks both task checksums match. Each `jobs/model-runs/rebalance-<seed>-<suffix>/` batch keeps the generated task and two Harbor job folders, `model-1` and `model-2`. Keep those job folders for ingestion. A trial with reward zero can still be a complete replay. For each trial, the runner requires a trajectory with steps, the verifier reward and checks, and the `exchange`, `mail`, and `chat` event files under `verifier/events/`.
+
 ## Trajectories (ATIF)
 
 The current schema is `ATIF-v1.8`; Harbor accepts v1.0–v1.8. The file is `agent/trajectory.json`, with steps carrying `step_id`, `source`, `message`, `tool_calls[{tool_call_id, function_name, arguments}]` and `observation.results[{source_call_id, content}]`. Validate with `python -m harbor.utils.trajectory_validator <file>`. [agents/atif](https://docs.harborframework.com/agents/atif.md).

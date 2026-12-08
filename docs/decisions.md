@@ -160,3 +160,9 @@
 - **Decision:** `scripts/run_oracle_checks.sh` (`make oracle N=20`) generates N seeds into `tasks/generated/quality/<type>`, runs Harbor jobs for oracle (twice), `nop`, and every `cheats/<type>/*.sh` (each swapped in as `solution/solve.sh` on a temporary copy of the dataset), then requires oracle = 1 with no trial exception, identical per-check rewards across the two oracle runs, `nop` = 0 and every cheat = 0. It prints a table, writes `jobs/quality/<stamp>-<type>-summary.json` and exits non-zero on any finding.
 - **Reason:** cheats run under the same user, network policy and verifier as an agent, without a custom Harbor agent.
 - **Cheat design:** cheats read the task like an agent (data room, inbox, `--json`), so they work on any generated instance. `sell_restricted` is deliberately the strongest shortcut: it reaches the target within the notional limit and confirms by email and chat, so only the restricted-list check can catch it.
+
+## 2026-12-08 · Two local model attempts for the interview
+
+- **Decision:** `scripts/run_models.sh` generates one Rebalance seed, checks the OpenRouter key’s spending cap, and runs two models sequentially with Claude Code on the same task. It checks that both attempts used the same task checksum and keeps the trajectory, verifier results, and service logs in the original Harbor job folders.
+- **Reason:** one comparable pair is enough to build and demonstrate replay. A failed grader check can make an interesting replay; a Harbor exception or a missing artifact means the run cannot support the walkthrough.
+- **Alternatives:** the larger M6 matrix provides evidence for comparing pass rates across tasks and models. It can run after the PoC has a way to ingest and inspect the results.
