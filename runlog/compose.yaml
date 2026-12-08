@@ -1,0 +1,34 @@
+name: northwind-runlog
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: runlog
+      POSTGRES_PASSWORD: runlog-local
+      POSTGRES_DB: runlog
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "runlog", "-d", "runlog"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+    volumes:
+      - runlog-db:/var/lib/postgresql/data
+
+  api:
+    build:
+      context: ..
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE: runlog
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      RUNLOG_DATABASE_URL: postgresql+psycopg://runlog:runlog-local@db/runlog
+    command: ["sh", "-c", "python -m northwind_runlog.migrate upgrade && exec uvicorn northwind_runlog.app:create_app --factory --host 0.0.0.0 --port 8000"]
+    ports:
+      - "127.0.0.1:8010:8000"
+
+volumes:
+  runlog-db:

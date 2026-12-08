@@ -171,3 +171,8 @@
 
 - **Decision:** parse saved Harbor job and trial UUIDs and retain the dates as recorded. Local Harbor jobs use host-local timestamps without an offset. Trial and ATIF timestamps include offsets, and service audits use the seeded simulation clock.
 - **Reason:** a warehouse needs stable source identities for retries. Keeping the original times lets replay distinguish the host timeline from the simulated timeline without guessing an offset at import time.
+
+## 2026-12-08 · PostgreSQL stores the replay records locally
+
+- **Decision:** store Harbor job and trial UUIDs, agent steps, and service events in PostgreSQL. Separately key the ordered steps and service events and keep their source-specific fields in JSONB. The local stack runs the Alembic migration before starting FastAPI.
+- **Reason:** the demo can ingest and replay a saved run using two local services. Original Harbor artifacts can stay in the source job folder until object storage and reviewer workflows are needed.
