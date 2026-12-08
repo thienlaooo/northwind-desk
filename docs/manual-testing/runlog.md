@@ -23,3 +23,7 @@ uv run --locked runlog push jobs/model-runs/<batch>
 ```
 
 Replace `<batch>` with the saved batch folder. Each completed attempt reports `inserted` on the first import and `already present` on retry. You can also pass a single Harbor job folder.
+
+## Inspect imported data
+
+`GET /trials` lists imported attempts. Use a trial ID from that response with `GET /trials/{id}` for verifier checks or `GET /trials/{id}/timeline` for the trajectory and audit logs. Agent timestamps follow the Harbor clock and service events follow the simulation clock.

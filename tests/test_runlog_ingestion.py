@@ -85,3 +85,21 @@ def test_conflicting_event_rolls_back_the_trial(
         good = client.post("/ingest/trials", headers=HEADERS, json=payload)
         assert good.status_code == 200
         assert good.json()["inserted"] is True
+
+
+def test_query_saved_trial_and_timeline(warehouse: Engine, submission: IngestRequest) -> None:
+    with TestClient(create_app(warehouse, HEADERS["X-API-Key"])) as client:
+        missing = client.get(f"/trials/{submission.trial.id}/timeline")
+        assert missing.status_code == 404
+        payload = submission.model_dump(mode="json")
+        assert client.post("/ingest/trials", headers=HEADERS, json=payload).status_code == 200
+        assert client.get("/trials").json()["trials"][0]["id"] == str(submission.trial.id)
+        assert client.get("/trials?offset=1").json() == {"trials": [], "next_offset": None}
+        assert client.get("/trials?limit=0").status_code == 422
+        detail = client.get(f"/trials/{submission.trial.id}").json()
+        assert detail["reward"] == 0
+        assert detail["checks"]["summary_posted_in_trading"] == 0
+        timeline = client.get(f"/trials/{submission.trial.id}/timeline").json()
+        assert timeline["trajectory_schema_version"] == "ATIF-v1.7"
+        assert timeline["steps"] == payload["trial"]["trajectory"]["steps"]
+        assert [event["service"] for event in timeline["events"]] == ["mail", "exchange"]
