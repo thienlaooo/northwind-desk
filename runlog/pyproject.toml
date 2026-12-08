@@ -2,7 +2,14 @@
 name = "northwind-runlog"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["pydantic>=2"]
+dependencies = [
+    "alembic>=1.13",
+    "fastapi>=0.115",
+    "psycopg[binary]>=3.2",
+    "pydantic>=2",
+    "sqlalchemy>=2.0",
+    "uvicorn>=0.30",
+]
 
 [build-system]
 requires = ["uv_build>=0.13.13,<0.14.0"]

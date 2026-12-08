@@ -1,4 +1,4 @@
-.PHONY: images exchange-up exchange-down trade-smoke main-check oracle
+.PHONY: images exchange-up exchange-down trade-smoke main-check oracle dev
 
 images:
 	./scripts/build_images.sh exchange mail chat main
@@ -19,3 +19,6 @@ N ?= 20
 
 oracle:
 	./scripts/run_oracle_checks.sh --count $(N)
+
+dev:
+	docker compose -f runlog/compose.yaml up --build --detach --wait
