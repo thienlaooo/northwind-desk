@@ -176,3 +176,8 @@
 
 - **Decision:** store Harbor job and trial UUIDs, agent steps, and service events in PostgreSQL. Separately key the ordered steps and service events and keep their source-specific fields in JSONB. The local stack runs the Alembic migration before starting FastAPI.
 - **Reason:** the demo can ingest and replay a saved run using two local services. Original Harbor artifacts can stay in the source job folder until object storage and reviewer workflows are needed.
+
+## 2026-12-08 · Save a completed trial and its timeline in one transaction
+
+- **Decision:** ingest using Harbor's trial UUID as the retry key. PostgreSQL arbitrates concurrent inserts, and the accepted insert saves all of the trial's records in the same transaction.
+- **Reason:** an importer can retry a completed job safely when it loses the response. A failed timeline insert rolls back the trial so a corrected retry remains possible.

@@ -11,3 +11,15 @@ curl -fsS http://127.0.0.1:8010/health
 The health endpoint queries PostgreSQL. Compose stores data in the `runlog-db` volume. `docker compose -f runlog/compose.yaml stop` stops the services and preserves the stored runs.
 
 The API container applies Alembic migrations before starting. To test a downgrade, point `python -m northwind_runlog.migrate downgrade` at a disposable database using `RUNLOG_DATABASE_URL`.
+
+## Import saved Harbor runs
+
+Use the API key configured in the Compose environment. The default key is for the loopback-only development stack.
+
+```bash
+export RUNLOG_API_KEY=runlog-local-key
+uv run --locked runlog push jobs/model-runs/<batch>
+uv run --locked runlog push jobs/model-runs/<batch>
+```
+
+Replace `<batch>` with the saved batch folder. Each completed attempt reports `inserted` on the first import and `already present` on retry. You can also pass a single Harbor job folder.

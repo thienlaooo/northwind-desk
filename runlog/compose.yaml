@@ -26,6 +26,7 @@ services:
         condition: service_healthy
     environment:
       RUNLOG_DATABASE_URL: postgresql+psycopg://runlog:runlog-local@db/runlog
+      RUNLOG_API_KEY: ${RUNLOG_API_KEY:-runlog-local-key}
     command: ["sh", "-c", "python -m northwind_runlog.migrate upgrade && exec uvicorn northwind_runlog.app:create_app --factory --host 0.0.0.0 --port 8000"]
     ports:
       - "127.0.0.1:8010:8000"
