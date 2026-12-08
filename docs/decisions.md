@@ -166,3 +166,8 @@
 - **Decision:** `scripts/run_models.sh` generates one Rebalance seed, checks the OpenRouter key’s spending cap, and runs two models sequentially with Claude Code on the same task. It checks that both attempts used the same task checksum and keeps the trajectory, verifier results, and service logs in the original Harbor job folders.
 - **Reason:** one comparable pair is enough to build and demonstrate replay. A failed grader check can make an interesting replay; a Harbor exception or a missing artifact means the run cannot support the walkthrough.
 - **Alternatives:** the larger M6 matrix provides evidence for comparing pass rates across tasks and models. It can run after the PoC has a way to ingest and inspect the results.
+
+## 2026-12-08 · Preserve Harbor and service clock timestamps
+
+- **Decision:** parse saved Harbor job and trial UUIDs and retain the dates as recorded. Local Harbor jobs use host-local timestamps without an offset. Trial and ATIF timestamps include offsets, and service audits use the seeded simulation clock.
+- **Reason:** a warehouse needs stable source identities for retries. Keeping the original times lets replay distinguish the host timeline from the simulated timeline without guessing an offset at import time.

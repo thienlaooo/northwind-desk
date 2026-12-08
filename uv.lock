@@ -16,6 +16,7 @@ members = [
     "northwind-generator",
     "northwind-grader",
     "northwind-mail",
+    "northwind-runlog",
 ]
 
 [[package]]
@@ -546,6 +547,7 @@ dependencies = [
     { name = "northwind-generator" },
     { name = "northwind-grader" },
     { name = "northwind-mail" },
+    { name = "northwind-runlog" },
 ]
 
 [package.dev-dependencies]
@@ -566,6 +568,7 @@ requires-dist = [
     { name = "northwind-generator", editable = "generator" },
     { name = "northwind-grader", editable = "grader_lib" },
     { name = "northwind-mail", editable = "services/mail" },
+    { name = "northwind-runlog", editable = "runlog" },
 ]
 
 [package.metadata.requires-dev]
@@ -622,6 +625,17 @@ requires-dist = [
     { name = "northwind-common", editable = "services/common" },
     { name = "uvicorn", specifier = ">=0.30" },
 ]
+
+[[package]]
+name = "northwind-runlog"
+version = "0.1.0"
+source = { editable = "runlog" }
+dependencies = [
+    { name = "pydantic" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "pydantic", specifier = ">=2" }]
 
 [[package]]
 name = "opentelemetry-api"

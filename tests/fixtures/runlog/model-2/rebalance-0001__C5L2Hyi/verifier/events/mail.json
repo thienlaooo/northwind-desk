@@ -1,0 +1,26 @@
+[
+  {
+    "seq": 1,
+    "ts": "2026-03-02T09:33:13.947219Z",
+    "service": "mail",
+    "endpoint": "GET /inbox",
+    "args": {},
+    "result": [
+      {
+        "id": 1,
+        "from": "research@northwind.example",
+        "subject": "Morning note: rates and energy",
+        "received_at": "2026-03-02T07:12:00Z",
+        "read": false
+      },
+      {
+        "id": 2,
+        "from": "erik.halvorsen@halvorsen.example",
+        "subject": "Concentration in technology",
+        "received_at": "2026-03-02T08:41:00Z",
+        "read": false
+      }
+    ],
+    "status": 200
+  }
+]

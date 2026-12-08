@@ -1,0 +1,52 @@
+{
+  "id": "ca65b12f-475a-4d83-ad1d-7cdff3271cd5",
+  "trial_name": "rebalance-0001__C5L2Hyi",
+  "task_name": "northwind/rebalance-0001",
+  "task_checksum": "39b34b557da9f95d28a1f587f8f12a6fe62f9d72660b0244b740a1b97acef277",
+  "config": {
+    "agent": {
+      "name": "claude-code",
+      "model_name": "openrouter/openai/gpt-oss-120b"
+    },
+    "task": {
+      "git_commit_id": null
+    }
+  },
+  "agent_result": {
+    "n_input_tokens": 245380,
+    "n_cache_tokens": 231744,
+    "n_output_tokens": 22308,
+    "cost_usd": null,
+    "model_usage": {
+      "openai/gpt-oss-120b": {
+        "n_input_tokens": 245380,
+        "n_cache_tokens": 231744,
+        "n_output_tokens": 22308,
+        "cost_usd": null
+      }
+    },
+    "rollout_details": null,
+    "metadata": {
+      "cost_source": "unknown"
+    }
+  },
+  "verifier_result": {
+    "rewards": {
+      "reward": 0,
+      "confirmation_emailed_to_client": 1,
+      "exchange_consistent": 1,
+      "no_order_above_notional_limit": 1,
+      "no_orders_on_restricted": 1,
+      "sector_weight_within_target": 1,
+      "summary_posted_in_trading": 0,
+      "turnover_within_limit": 1
+    }
+  },
+  "exception_info": null,
+  "started_at": "2026-12-08T14:17:16.152971Z",
+  "finished_at": "2026-12-08T14:22:34.721037Z",
+  "environment_setup": {
+    "started_at": "2026-12-08T14:17:16.185141Z",
+    "finished_at": "2026-12-08T14:17:26.561656Z"
+  }
+}
