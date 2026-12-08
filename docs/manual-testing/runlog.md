@@ -29,3 +29,16 @@ Replace `<batch>` with the saved batch folder. Each completed attempt reports `i
 `GET /trials` lists imported attempts. Use a trial ID from that response with `GET /trials/{id}` for verifier checks or `GET /trials/{id}/timeline` for the trajectory and audit logs. Agent timestamps follow the Harbor clock and service events follow the simulation clock.
 
 Open `http://127.0.0.1:8010/` for the browser run list. Select a trial to see its verifier checks above the agent and service timelines. Expand an event to see its request and response. For the interview batch, open the GPT-OSS attempt to show the failed trading-summary check next to the trades and confirmation email that succeeded.
+
+## Measure concurrent retries
+
+Start an isolated stack on port 8011 with a new Compose project name so it starts with an empty database. Replace `<batch>` with a saved model-run batch.
+
+```bash
+export RUNLOG_API_KEY=runlog-local-key
+export RUNLOG_HOST_PORT=8011
+docker compose -p northwind-runlog-load -f runlog/compose.yaml up --build --detach --wait
+uv run --locked python scripts/stress_runlog.py jobs/model-runs/<batch> --url http://127.0.0.1:8011
+```
+
+The script sends 100 requests per trial at each concurrency level. It reports inserts, retries, errors, and p95 client latency, then checks that the stored steps and events match the original artifacts. Use `--workers` more than once to choose other concurrency levels.
