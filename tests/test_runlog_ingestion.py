@@ -103,3 +103,24 @@ def test_query_saved_trial_and_timeline(warehouse: Engine, submission: IngestReq
         assert timeline["trajectory_schema_version"] == "ATIF-v1.7"
         assert timeline["steps"] == payload["trial"]["trajectory"]["steps"]
         assert [event["service"] for event in timeline["events"]] == ["mail", "exchange"]
+
+
+def test_replay_page_shows_failure_and_both_event_sources(
+    warehouse: Engine, submission: IngestRequest
+) -> None:
+    with TestClient(create_app(warehouse, HEADERS["X-API-Key"])) as client:
+        response = client.post(
+            "/ingest/trials", headers=HEADERS, json=submission.model_dump(mode="json")
+        )
+        assert response.status_code == 200
+        runs = client.get("/")
+        assert runs.status_code == 200
+        assert f"/replay/{submission.trial.id}" in runs.text
+        assert "gpt-oss-120b" in runs.text
+        replay = client.get(f"/replay/{submission.trial.id}")
+        assert replay.status_code == 200
+        assert "Summary posted in trading" in replay.text
+        assert 'class="result result-fail">Fail' in replay.text
+        assert "trade positions" in replay.text
+        assert "GET /positions" in replay.text
+        assert "Simulation clock" in replay.text

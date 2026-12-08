@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>Harbor runs</h1>
+  {% if page.trials %}
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">Task</th><th scope="col">Model</th><th scope="col">Reward</th><th scope="col">Started</th></tr></thead>
+        <tbody>
+          {% for trial in page.trials %}
+            <tr>
+              <th scope="row"><a href="{{ url_for('replay', trial_id=trial.id) }}">{{ trial.task_name }}</a></th>
+              <td>{{ trial.model or trial.agent }}</td>
+              <td><span class="result result-{{ 'pass' if trial.reward == 1 else 'fail' if trial.reward == 0 else 'pending' }}">{{ 'Pass' if trial.reward == 1 else 'Fail' if trial.reward == 0 else trial.reward if trial.reward is not none else 'Unscored' }}</span></td>
+              <td><time datetime="{{ trial.started_at.isoformat() }}">{{ trial.started_at.strftime('%d %b %Y, %H:%M %Z') }}</time></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty">No runs on this page. Import a completed Harbor job with <code>runlog push</code>.</p>
+  {% endif %}
+  {% if previous is not none or page.next_offset is not none %}
+    <nav class="pagination" aria-label="Run pages">
+      {% if previous is not none %}<a href="?offset={{ previous }}">Previous page</a>{% endif %}
+      {% if page.next_offset is not none %}<a href="?offset={{ page.next_offset }}">Next page</a>{% endif %}
+    </nav>
+  {% endif %}
+{% endblock %}
