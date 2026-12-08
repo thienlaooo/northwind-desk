@@ -89,7 +89,7 @@ class EventLog(RootModel[list[WorldEvent]]):
     pass
 
 
-class Trial(BaseModel):
+class TrialMetadata(BaseModel):
     id: UUID
     name: str
     task_name: str
@@ -107,12 +107,18 @@ class Trial(BaseModel):
     checks: dict[str, float]
     exception_type: str | None
     usage: HarborUsage | None
+
+
+class Trial(TrialMetadata):
     trajectory: Trajectory | None
     events: list[WorldEvent]
 
 
-class Job(HarborJobResult):
+class JobMetadata(HarborJobResult):
     name: str
+
+
+class Job(JobMetadata):
     trials: list[Trial]
 
 

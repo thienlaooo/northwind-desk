@@ -47,6 +47,20 @@ jobs:
 
   checks:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: runlog
+          POSTGRES_PASSWORD: runlog-test
+          POSTGRES_DB: runlog
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U runlog -d runlog"
+          --health-interval 2s
+          --health-timeout 2s
+          --health-retries 15
     steps:
       - uses: actions/checkout@v4
 
@@ -70,6 +84,8 @@ jobs:
         run: uv run mypy .
 
       - name: Pytest
+        env:
+          RUNLOG_TEST_DATABASE_URL: postgresql+psycopg://runlog:runlog-test@127.0.0.1:5432/runlog
         run: uv run pytest -v
 
       - name: Generator determinism
