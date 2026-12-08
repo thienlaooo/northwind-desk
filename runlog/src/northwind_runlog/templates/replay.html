@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% set trial = timeline.trial %}
+{% block title %}{{ trial.task_name }}{% endblock %}
+{% block content %}
+  <div class="trial-heading">
+    <div>
+      <h1>{{ trial.task_name }}</h1>
+      <p class="muted">{{ trial.model or trial.agent }} · {{ trial.name }}</p>
+    </div>
+    <div class="reward"><span>Reward</span><strong class="result result-{{ 'pass' if trial.reward == 1 else 'fail' if trial.reward == 0 else 'pending' }}">{{ '%g'|format(trial.reward) if trial.reward is not none else 'Unscored' }}</strong></div>
+  </div>
+  {% if trial.exception_type %}<p class="result result-fail">{{ trial.exception_type }}</p>{% endif %}
+  <section class="checks" aria-labelledby="checks-heading">
+    <h2 id="checks-heading">Verifier checks</h2>
+    {% if trial.checks %}
+      <ul class="check-grid">
+        {% for name, value in trial.checks|dictsort %}
+          <li><span>{{ name|replace('_', ' ')|capitalize }}</span><span class="result result-{{ 'pass' if value == 1 else 'fail' if value == 0 else 'pending' }}">{{ 'Pass' if value == 1 else 'Fail' if value == 0 else '%g'|format(value) }}</span></li>
+        {% endfor %}
+      </ul>
+    {% else %}<p class="muted">No verifier checks recorded.</p>{% endif %}
+  </section>
+  <div class="timeline">
+    <section aria-labelledby="steps-heading">
+      <h2 id="steps-heading">Agent steps <span class="count">{{ timeline.steps|length }}</span></h2>
+      <p class="muted clock">Harbor clock</p>
+      {% for step in timeline.steps %}
+        <article class="entry">
+          <header><strong>{{ step.step_id }} · {{ step.source|capitalize }}</strong>{% if step.timestamp %}<time datetime="{{ step.timestamp.isoformat() }}">{{ step.timestamp.strftime('%H:%M:%S %Z') }}</time>{% endif %}</header>
+          {% if step.message %}<div class="entry-message">{{ step.message }}</div>{% endif %}
+          {% for call in step.tool_calls %}
+            <details><summary><code>{{ call.function_name or call.name or 'Tool call' }}</code></summary><pre>{{ call.arguments|default(call, true)|tojson(indent=2) }}</pre></details>
+          {% endfor %}
+          {% if step.observation %}<details><summary>Tool output</summary><pre>{{ step.observation|tojson(indent=2) }}</pre></details>{% endif %}
+        </article>
+      {% else %}<p class="empty">No agent steps recorded.</p>{% endfor %}
+    </section>
+    <section aria-labelledby="events-heading">
+      <h2 id="events-heading">Service events <span class="count">{{ timeline.events|length }}</span></h2>
+      <p class="muted clock">Simulation clock</p>
+      {% for event in timeline.events %}
+        <article class="entry">
+          <header><strong>{{ event.service|capitalize }} · {{ event.seq }}</strong><time datetime="{{ event.ts.isoformat() }}">{{ event.ts.strftime('%H:%M:%S %Z') }}</time></header>
+          <details><summary><code>{{ event.endpoint }}</code><span class="event-status">{{ event.status }}</span></summary>
+            <h3>Request</h3><pre>{{ event.args|tojson(indent=2) }}</pre>
+            <h3>Response</h3><pre>{{ event.result|tojson(indent=2) }}</pre>
+          </details>
+        </article>
+      {% else %}<p class="empty">No service events recorded.</p>{% endfor %}
+    </section>
+  </div>
+{% endblock %}

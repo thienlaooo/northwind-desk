@@ -27,3 +27,5 @@ Replace `<batch>` with the saved batch folder. Each completed attempt reports `i
 ## Inspect imported data
 
 `GET /trials` lists imported attempts. Use a trial ID from that response with `GET /trials/{id}` for verifier checks or `GET /trials/{id}/timeline` for the trajectory and audit logs. Agent timestamps follow the Harbor clock and service events follow the simulation clock.
+
+Open `http://127.0.0.1:8010/` for the browser run list. Select a trial to see its verifier checks above the agent and service timelines. Expand an event to see its request and response. For the interview batch, open the GPT-OSS attempt to show the failed trading-summary check next to the trades and confirmation email that succeeded.

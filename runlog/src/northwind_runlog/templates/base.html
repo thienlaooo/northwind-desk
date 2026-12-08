@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Runs{% endblock %} · Northwind Desk</title>
+  <link rel="stylesheet" href="{{ url_for('runlog-static', path='/runlog.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="shell" aria-label="Main navigation">
+      <a class="brand" href="{{ url_for('run_list') }}">Northwind Desk</a>
+      <a class="nav-link" href="{{ url_for('run_list') }}">Runs</a>
+    </nav>
+  </header>
+  <main class="shell">{% block content %}{% endblock %}</main>
+</body>
+</html>
